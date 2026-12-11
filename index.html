@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AshTrack</title>
+<meta name="theme-color" content="#201e1d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AshTrack">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>html,body{height:100%;background:#201e1d;overscroll-behavior:none;-webkit-text-size-adjust:100%}</style>
+<script>window.__resources={"https://unpkg.com/react@18.3.1/umd/react.production.min.js":"vendor/react.production.min.js","https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js":"vendor/react-dom.production.min.js"};</script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#141312;font-family:'Heebo','Figtree',system-ui,sans-serif;color:#f5ead8}
+h1,h2,h3,h4{font-family:'Secular One','Caprasimo',sans-serif;font-weight:400;margin:0;letter-spacing:0}
+button,input{font-family:inherit}
+a{color:#f6a06b}a:hover{color:#ffc6a5}
+.nsb::-webkit-scrollbar{display:none}
+@keyframes holdFill{from{width:0}to{width:100%}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,140,60,0);filter:brightness(1)}50%{box-shadow:0 0 10px 2px rgba(255,140,60,.85);filter:brightness(1.35)}}
+@keyframes fall{from{transform:translateY(-30px) rotate(0)}to{transform:translateY(900px) rotate(540deg)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+</style>
+</helmet>
+<div dir="rtl" style="height:100dvh;display:flex;box-sizing:border-box">
+
+<div style="width:100%;height:100%;background:{{ phoneBg }};filter:{{ phoneFilter }};position:relative;overflow:hidden;display:flex;flex-direction:column;flex:none">
+  <div style="height:env(safe-area-inset-top,0px);flex:none"></div>
+
+  <sc-if value="{{ isSplash }}" hint-placeholder-val="{{ false }}">
+  <div style="animation:fadeIn .5s ease-out;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px 28px 34px;background:radial-gradient(ellipse at 50% 38%,oklch(.3 .09 55),#201e1d 62%);text-align:center">
+    <div style="margin-top:auto;position:relative;width:136px;height:136px;border-radius:36px;background:linear-gradient(160deg,#e08a52,#b2622d 70%);box-shadow:0 18px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35);overflow:hidden">
+      <div style="position:absolute;left:calc(50% - 8px);top:26px;width:16px;height:86px;border-radius:8px 8px 3px 3px;background:#201e1d;transform-origin:50% 8px;transform:rotate(23deg)"></div>
+      <div style="position:absolute;left:calc(50% - 8px);top:26px;width:16px;height:86px;border-radius:8px 8px 3px 3px;background:#201e1d;transform-origin:50% 8px;transform:rotate(-23deg)"></div>
+      <div style="position:absolute;top:80px;left:50%;transform:translateX(-50%);width:84px;height:12px;display:flex;align-items:center;border-radius:2px;box-shadow:0 3px 8px rgba(0,0,0,.35)"><div style="width:24px;height:12px;background:#d9a066;border-radius:0 2px 2px 0"></div><div style="flex:1;height:12px;background:#f5ead8"></div><div style="width:12px;height:12px;background:#ff7a5c;border-radius:6px 0 0 6px;animation:glow 1.8s ease-in-out infinite"></div></div>
+    </div>
+    <h1 dir="ltr" style="font-family:'Space Grotesk','Secular One',sans-serif;font-weight:700;font-size:52px;line-height:1.05;margin-top:10px;letter-spacing:-.03em"><span>{{ appA }}</span><span style="color:#f6a06b">{{ appB }}</span></h1>
+    <p style="font-size:17px;line-height:1.5;opacity:.8;margin:0;max-width:280px">מלווה את ההתמכרות שלך, עם קצת רגשות אשם אבל בקטע טוב.</p>
+    <div style="margin-top:auto;width:100%;display:flex;flex-direction:column;gap:10px"><sc-if value="{{ splashFirst }}" hint-placeholder-val="{{ true }}"><button onClick="{{ startOnboard }}" style="width:100%;min-height:60px;border-radius:999px;border:0;background:#c67139;color:#201e1d;font-family:'Secular One';font-size:22px;cursor:pointer">{{ splashBtn }}</button></sc-if><div style="font-size:12px;opacity:.68">נבנה כדי להפחית, לא כדי לשפוט. (בערך)</div></div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isOnboard }}" hint-placeholder-val="{{ false }}">
+  <div class="nsb" style="animation:fadeIn .25s ease-out;flex:1;overflow-y:auto;padding:24px 22px;display:flex;flex-direction:column">
+    <div style="display:flex;gap:6px;margin-bottom:28px"><sc-for list="{{ obDots }}" as="d" hint-placeholder-count="3"><div style="height:5px;flex:1;border-radius:3px;background:{{ d.bg }}"></div></sc-for></div>
+    <sc-if value="{{ isOb0 }}" hint-placeholder-val="{{ true }}">
+      <h1 style="font-size:32px;line-height:1.1">מי ידבר אליך?</h1>
+      <p style="opacity:.7;font-size:15px;line-height:1.5;margin:10px 0 18px">הקול שילווה אותך בכל חריגה. אפשר להחליף בהגדרות.</p>
+      <div style="display:flex;flex-direction:column;gap:10px"><sc-for list="{{ voices }}" as="v" hint-placeholder-count="3"><button onClick="{{ v.pick }}" style="text-align:start;cursor:pointer;border-radius:24px;padding:16px 18px;border:2px solid {{ v.bd }};background:#2e2b25;color:#f5ead8"><div style="font-family:'Secular One';font-size:22px;display:flex;align-items:center;gap:8px"><sc-if value="{{ v.isVA }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg></sc-if><sc-if value="{{ v.isVF }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></sc-if><sc-if value="{{ v.isVM }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg></sc-if><sc-if value="{{ v.isVC }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg></sc-if><sc-if value="{{ v.isVU }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="14" r="8"></circle><path d="M12 14V10"></path><path d="M9 2h6"></path></svg></sc-if><sc-if value="{{ v.isVH }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"></path><path d="m18 2 4 4-4 4"></path><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"></path><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"></path><path d="m18 14 4 4-4 4"></path></svg></sc-if>{{ v.name }}</div><div style="opacity:.7;font-size:15px;margin-top:3px;line-height:1.4">{{ v.desc }}</div><div style="margin-top:8px;font-size:12px;color:#f6a06b;line-height:1.4">{{ v.sample }}</div></button></sc-for></div>
+    </sc-if>
+    <sc-if value="{{ isOb1 }}" hint-placeholder-val="{{ false }}">
+      <h1 style="font-size:32px;line-height:1.1">איך קוראים לך?</h1>
+      <p style="opacity:.7;font-size:15px;line-height:1.5;margin:10px 0 18px">הקול שבחרת ידבר אליך בשם. אפשר להוסיף כינויים, והוא יחליף ביניהם.</p>
+      <input value="{{ name }}" onChange="{{ onName }}" placeholder="השם שלך" style="width:100%;box-sizing:border-box;min-height:56px;border-radius:999px;border:2px solid #c67139;background:#2e2b25;color:#f5ead8;font-size:22px;padding:0 22px;outline:none">
+      <div style="opacity:.6;font-size:12px;margin:22px 0 8px">כינויים (לא חובה)</div>
+      <div style="display:flex;gap:8px"><input value="{{ newNick }}" onChange="{{ onNick }}" placeholder="למשל: אחי, גבר, נשמה" style="flex:1;min-width:0;min-height:48px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:#2e2b25;color:#f5ead8;font-size:15px;padding:0 18px;outline:none"><button onClick="{{ addNick }}" style="min-height:48px;padding:0 20px;border-radius:999px;border:0;background:#c67139;color:#201e1d;font-family:'Secular One';font-size:15px;cursor:pointer">הוסף</button></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><sc-for list="{{ nickChips }}" as="n" hint-placeholder-count="2"><button onClick="{{ n.rm }}" style="min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #c67139;background:rgba(198,113,57,.16);color:#f5ead8;font-size:15px;font-weight:700;cursor:pointer">{{ n.t }} <span style="opacity:.6">×</span></button></sc-for></div>
+    </sc-if>
+    <sc-if value="{{ isOb2 }}" hint-placeholder-val="{{ false }}">
+      <h1 style="font-size:32px;line-height:1.1">למה אתה פה?</h1>
+      <p style="opacity:.7;font-size:15px;line-height:1.5;margin:10px 0 18px">אפשר לבחור כמה. האפליקציה תתאים את עצמה.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px"><sc-for list="{{ whyChips }}" as="c" hint-placeholder-count="5"><button onClick="{{ c.pick }}" style="min-height:48px;padding:0 18px;border-radius:999px;cursor:pointer;font-size:15px;font-weight:700;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }}">{{ c.name }}</button></sc-for></div>
+    </sc-if>
+    <sc-if value="{{ isOb3 }}" hint-placeholder-val="{{ false }}">
+      <h1 style="font-size:32px;line-height:1.1">עוד כמה שאלות.</h1>
+      <div style="opacity:.6;font-size:12px;margin:20px 0 10px">באילו מצבים אתה בדרך כלל מעשן? (אפשר כמה)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ sitChips }}" as="c" hint-placeholder-count="7"><button onClick="{{ c.pick }}" style="min-height:48px;padding:0 18px;border-radius:999px;cursor:pointer;font-size:15px;font-weight:700;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }}">{{ c.name }}</button></sc-for></div>
+      <div style="opacity:.6;font-size:12px;margin:26px 0 10px">מתי הכי קשה לך?</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ hardChips }}" as="c" hint-placeholder-count="5"><button onClick="{{ c.pick }}" style="min-height:48px;padding:0 18px;border-radius:999px;cursor:pointer;font-size:15px;font-weight:700;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }}">{{ c.name }}</button></sc-for></div>
+      <div style="opacity:.6;font-size:12px;margin:26px 0 10px">איך נראית הצלחה?</div>
+      <div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{ succChips }}" as="c" hint-placeholder-count="3"><button onClick="{{ c.pick }}" style="text-align:start;cursor:pointer;border-radius:22px;padding:14px 18px;border:2px solid {{ c.bd }};background:#2e2b25;color:#f5ead8"><div style="font-family:'Secular One';font-size:22px">{{ c.name }}</div><div style="opacity:.65;font-size:12px;margin-top:2px">{{ c.desc }}</div></button></sc-for></div>
+    </sc-if>
+    <sc-if value="{{ isOb4 }}" hint-placeholder-val="{{ false }}">
+      <div style="display:inline-block;align-self:flex-start;background:#f5ead8;color:#0f0e0d;font-family:'Secular One';font-size:12px;padding:2px 10px">אזהרה</div>
+      <h1 style="font-size:40px;line-height:1.1;margin-top:14px">נתחיל בשאלה לא נעימה.</h1>
+      <p style="opacity:.7;font-size:15px;line-height:1.5;margin:12px 0 28px">מה בדיוק אתה מעשן? אנחנו צריכים לדעת כדי לחשב כמה זה עולה לך. ואיך זה נראה כשזה כתוב.</p>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <button onClick="{{ pickPack }}" style="text-align:start;cursor:pointer;border-radius:28px;padding:20px;border:2px solid {{ packBorder }};background:#2e2b25;color:#f5ead8"><div style="font-family:'Secular One';font-size:22px">קופסה</div><div style="opacity:.65;font-size:15px;margin-top:4px">20 סיגריות מוכנות. אין תירוצים.</div></button>
+        <button onClick="{{ pickRoll }}" style="text-align:start;cursor:pointer;border-radius:28px;padding:20px;border:2px solid {{ rollBorder }};background:#2e2b25;color:#f5ead8"><div style="font-family:'Secular One';font-size:22px">טבק לגלגול</div><div style="opacity:.65;font-size:15px;margin-top:4px">לפחות יש לך זמן לחשוב תוך כדי הגלגול. לא משתמש בו.</div></button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isOb5 }}" hint-placeholder-val="{{ false }}">
+      <h1 style="font-size:32px;line-height:1.1">איזה סוג? ואיפה קנית?</h1>
+      <div style="opacity:.6;font-size:12px;margin:22px 0 10px">סוג</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ brandChips }}" as="b" hint-placeholder-count="5"><button onClick="{{ b.pick }}" style="min-height:44px;padding:0 18px;border-radius:999px;cursor:pointer;font-size:15px;font-weight:700;border:1px solid {{ b.bd }};background:{{ b.bg }};color:{{ b.fg }}">{{ b.name }}</button></sc-for></div><sc-if value="{{ showCustom }}" hint-placeholder-val="{{ false }}"><input value="{{ customBrand }}" onChange="{{ onCustom }}" placeholder="כתוב את הסוג" style="width:100%;box-sizing:border-box;margin-top:10px;min-height:48px;border-radius:999px;border:2px solid #c67139;background:#2e2b25;color:#f5ead8;font-size:15px;padding:0 20px;outline:none"></sc-if>
+      <div style="opacity:.6;font-size:12px;margin:26px 0 10px">איפה קנית</div>
+      <div style="display:flex;gap:10px">
+        <button onClick="{{ pickDutyNo }}" style="flex:1;min-height:76px;cursor:pointer;border-radius:22px;padding:12px;border:2px solid {{ dutyNoBorder }};background:#2e2b25;color:#f5ead8;text-align:start"><div style="font-family:'Secular One';font-size:22px">רגיל</div><div style="opacity:.65;font-size:12px">מחיר מלא, עם מיסים</div></button>
+        <button onClick="{{ pickDutyYes }}" style="flex:1;min-height:76px;cursor:pointer;border-radius:22px;padding:12px;border:2px solid {{ dutyYesBorder }};background:#2e2b25;color:#f5ead8;text-align:start"><div style="font-family:'Secular One';font-size:22px">דיוטי פרי</div><div style="opacity:.65;font-size:12px">מחיר מוזל</div></button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isOb6 }}" hint-placeholder-val="{{ false }}">
+      <h1 style="font-size:32px;line-height:1.1">כמה זה עולה לך?</h1>
+      <p style="opacity:.65;font-size:15px;line-height:1.5;margin:10px 0 18px">{{ priceHint }}</p>
+      <div style="background:#2e2b25;border-radius:28px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <button onClick="{{ priceDec }}" style="width:48px;height:48px;border-radius:50%;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:22px;cursor:pointer">−</button>
+        <div style="text-align:center"><div style="display:flex;align-items:baseline;justify-content:center;gap:4px"><span style="font-family:'Secular One';font-size:32px">₪</span><input type="number" value="{{ price }}" onChange="{{ onPrice }}" style="width:90px;background:transparent;border:0;border-bottom:2px solid #c67139;color:#f5ead8;font-family:'Secular One';font-size:44px;text-align:center;outline:none"></div><div style="opacity:.6;font-size:12px;margin-top:6px">{{ priceUnitLabel }} · <span style="font-size:.62em;opacity:.8;margin-inline-end:.2em">₪</span>{{ perCigStr }} לסיגריה</div></div>
+        <button onClick="{{ priceInc }}" style="width:48px;height:48px;border-radius:50%;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:22px;cursor:pointer">+</button>
+      </div>
+      <div style="opacity:.6;font-size:12px;margin:26px 0 10px">כמה סיגריות ביום עד עכשיו? (בכנות)</div>
+      <div style="background:#2e2b25;border-radius:28px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between">
+        <button onClick="{{ baseDec }}" style="width:48px;height:48px;border-radius:50%;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:22px;cursor:pointer">−</button>
+        <div style="font-family:'Secular One';font-size:44px">{{ baseline }}</div>
+        <button onClick="{{ baseInc }}" style="width:48px;height:48px;border-radius:50%;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:22px;cursor:pointer">+</button>
+      </div>
+      <div style="opacity:.6;font-size:12px;margin-top:10px">נציב לך יעד התחלתי של {{ baselineGoal }} ביום. תוכל לשנות.</div>
+    </sc-if>
+    <div style="margin-top:auto;padding-top:24px;display:flex;gap:10px">
+      <sc-if value="{{ obCanBack }}" hint-placeholder-val="{{ false }}"><button onClick="{{ obBack }}" style="min-height:56px;padding:0 22px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-family:'Secular One';font-size:15px;cursor:pointer">חזרה</button></sc-if>
+      <button onClick="{{ obNext }}" style="flex:1;min-height:56px;border-radius:999px;border:0;background:#c67139;color:#201e1d;font-family:'Secular One';font-size:22px;cursor:pointer">{{ obNextLabel }}</button>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+  <div class="nsb" style="animation:fadeIn .25s ease-out;flex:1;overflow-y:auto;padding:6px 20px 18px;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 2px 0">
+      <div style="min-width:0"><h2 style="font-size:{{ greetSize }}px;line-height:1.25;padding-bottom:2px;overflow-wrap:anywhere">{{ greet }}</h2><div style="font-size:12px;opacity:.65;margin-top:2px;white-space:nowrap">{{ dateLabel }}</div></div>
+      <div style="flex:none;white-space:nowrap;padding:6px 14px;border-radius:999px;background:{{ accent }};color:#201e1d;font-weight:800;font-size:12px">{{ moodLabel }}</div>
+    </div>
+    <div style="flex:none;border-radius:20px;overflow:hidden;border:2px solid #f5ead8;background:{{ warnBg }};box-shadow:0 10px 28px rgba(0,0,0,.35)">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:#f5ead8;color:#0f0e0d"><div style="display:flex;align-items:center;gap:8px;font-family:'Secular One';font-size:15px"><sc-if value="{{ isVA }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg></sc-if><sc-if value="{{ isVF }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></sc-if><sc-if value="{{ isVM }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg></sc-if><sc-if value="{{ isVC }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg></sc-if><sc-if value="{{ isVU }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="14" r="8"></circle><path d="M12 14V10"></path><path d="M9 2h6"></path></svg></sc-if><sc-if value="{{ isVH }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"></path><path d="m18 2 4 4-4 4"></path><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"></path><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"></path><path d="m18 14 4 4-4 4"></path></svg></sc-if>{{ warnTag }}</div><div style="display:flex;align-items:center;opacity:.85"><div style="width:14px;height:7px;background:#d9a066;border-radius:0 2px 2px 0"></div><div style="width:28px;height:7px;background:#0f0e0d"></div><div style="width:5px;height:7px;background:#c67139;border-radius:3px 0 0 3px"></div></div></div>
+      <div style="padding:18px 18px 20px;font-family:'Secular One';font-size:22px;line-height:1.4;color:#f5ead8">{{ warnLine }}</div>
+    </div>
+    <div style="background:#2e2b25;border-radius:28px;padding:18px">
+      <div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:'Secular One';font-size:76px;line-height:1;color:{{ accentText }}">{{ count }}</span><span style="font-family:'Secular One';font-size:32px;opacity:.68">/ {{ goal }}</span><span style="margin-inline-start:auto;font-size:12px;opacity:.65">סיגריות היום</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px"><sc-for list="{{ slots }}" as="s" hint-placeholder-count="10"><div style="display:flex;align-items:center;width:calc(33.33% - 7px);height:14px"><div style="width:16px;height:12px;border-radius:0 2px 2px 0;background:#d9a066"></div><div style="flex:1;height:12px;background:{{ s.bb }}"></div><div style="width:8px;height:12px;border-radius:4px 0 0 4px;background:{{ s.eb }};animation:{{ s.an }}"></div></div></sc-for></div>
+    </div>
+    <div style="background:rgba(245,234,216,.06);border-radius:24px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <div style="min-width:0"><div style="font-size:12px;opacity:.65">{{ timerLabel }}</div><div style="font-size:12px;opacity:.68;margin-top:2px">{{ timerSub }}</div></div>
+      <div style="font-family:'Secular One';font-size:{{ timerSize }}px;white-space:nowrap;color:{{ timerColor }}">{{ timerBig }}</div>
+    </div>
+    <sc-if value="{{ offerLast }}" hint-placeholder-val="{{ false }}"><div style="border:1px dashed #f6a06b;border-radius:24px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px"><div style="font-size:15px;line-height:1.35">עברה השעה {{ lastTime }}.<br>זו הסיגריה האחרונה להיום?</div><button onClick="{{ declareLast }}" style="flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:#f6a06b;color:#201e1d;font-family:'Secular One';font-size:15px;cursor:pointer">כן, האחרונה</button></div></sc-if>
+    <sc-if value="{{ declaredLast }}" hint-placeholder-val="{{ false }}"><div style="border:2px solid #f5ead8;background:#0f0e0d;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px"><div style="font-size:15px;line-height:1.35;font-weight:700">הצהרת שזו הייתה האחרונה היום.</div><button onClick="{{ undeclareLast }}" style="flex:none;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid rgba(245,234,216,.35);background:transparent;color:#f5ead8;font-size:12px;cursor:pointer">בטל הצהרה</button></div></sc-if>
+    <div style="background:rgba(245,234,216,.06);border-radius:24px;padding:14px 18px"><div style="font-family:'Secular One';font-size:15px;margin-bottom:8px">מול עצמך</div><div style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{ cmpSelf }}" as="c" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;gap:10px;font-size:15px"><span style="opacity:.7">{{ c.k }}</span><b style="color:{{ c.col }}">{{ c.v }}</b></div></sc-for></div></div>
+    <div style="background:rgba(245,234,216,.06);border-radius:24px;padding:14px 18px"><div style="font-family:'Secular One';font-size:15px">בגוף שלך עכשיו</div><div style="font-size:15px;line-height:1.4;margin-top:6px;color:#aebf92">{{ healthNow }}</div><div style="height:6px;border-radius:3px;background:rgba(245,234,216,.12);margin-top:10px"><div style="height:6px;border-radius:3px;width:{{ healthPct }}%;background:#aebf92"></div></div><div style="font-size:12px;opacity:.65;margin-top:6px">{{ healthNext }}</div></div>
+    <sc-if value="{{ chOn }}" hint-placeholder-val="{{ false }}"><div style="background:rgba(245,234,216,.06);border-radius:24px;padding:14px 18px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:'Secular One';font-size:15px">אתגר השבוע</span><span style="font-size:12px;opacity:.6">{{ chCount }} מתוך 7</span></div><div style="font-size:15px;line-height:1.4;margin-top:6px">{{ chLine }}</div><div style="display:flex;gap:6px;margin-top:10px"><sc-for list="{{ chDots }}" as="d" hint-placeholder-count="7"><div style="flex:1;height:8px;border-radius:4px;background:{{ d.bg }}"></div></sc-for></div><button onClick="{{ chToggle }}" style="margin-top:10px;width:100%;min-height:44px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:15px;font-weight:700;cursor:pointer">{{ chBtn }}</button></div></sc-if>
+    <div style="display:flex;gap:12px">
+      <div style="background:rgba(245,234,216,.06);border-radius:24px;flex:1;padding:12px 16px"><div style="font-size:12px;opacity:.6">בלי סיגריה כבר</div><div style="font-family:'Secular One';font-size:22px;margin-top:2px">{{ sinceLast }}</div></div>
+      <div style="background:rgba(245,234,216,.06);border-radius:24px;flex:1;padding:12px 16px"><div style="font-size:12px;opacity:.6">ויתרתי על</div><div style="font-family:'Secular One';font-size:22px;margin-top:2px">{{ avoidedTxt }}</div></div>
+    </div>
+    <div style="background:rgba(245,234,216,.06);border-radius:24px;padding:14px 18px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Secular One';font-size:15px">{{ saveName }}</span><span style="flex:none;white-space:nowrap;font-size:12px;opacity:.75"><span style="font-size:.62em;opacity:.8;margin-inline-end:.2em">₪</span>{{ savedTotal }} / <span style="font-size:.62em;opacity:.8;margin-inline-end:.2em">₪</span>{{ savePrice }}</span></div><div style="height:6px;border-radius:3px;background:rgba(245,234,216,.12);margin-top:10px"><div style="height:6px;border-radius:3px;width:{{ savePct }}%;background:#aebf92"></div></div></div>
+    <div style="background:rgba(245,234,216,.06);border-radius:24px;padding:14px 18px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:'Secular One';font-size:15px">7 ימים אחרונים</span><span style="font-size:12px;opacity:.6">קו מקווקו = היעד</span></div>
+      <div style="position:relative;height:72px;display:flex;align-items:flex-end;gap:8px;margin-top:12px"><div style="position:absolute;inset-inline:0;bottom:{{ miniGoal }}%;border-top:2px dashed #f6a06b"></div><sc-for list="{{ miniBars }}" as="b" hint-placeholder-count="7"><div style="flex:1;height:{{ b.h }}%;min-height:3px;border-radius:5px 5px 2px 2px;background:{{ b.bg }}"></div></sc-for></div>
+      <div style="display:flex;gap:8px;margin-top:6px"><sc-for list="{{ miniBars }}" as="b" hint-placeholder-count="7"><div style="flex:1;text-align:center;font-size:12px;opacity:.6">{{ b.label }}</div></sc-for></div></div>
+    <div style="display:flex;gap:10px"><button onClick="{{ packDone }}" style="flex:1;min-height:48px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:15px;font-weight:700;cursor:pointer">נגמרה {{ unitName }}? דווח</button><button onClick="{{ retroBtn }}" style="flex:1;min-height:48px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:15px;font-weight:700;cursor:pointer">שכחתי לעדכן</button></div>
+    <div style="background:rgba(245,234,216,.06);border-radius:24px;padding:14px 16px"><div style="font-size:12px;opacity:.6;margin-bottom:8px">היום עד עכשיו</div><sc-if value="{{ recentEmpty }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;opacity:.7;padding:4px 2px">עוד לא עישנת היום. כך זה צריך להישאר.</div></sc-if><div style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{ recent }}" as="r" hint-placeholder-count="3"><div style="display:flex;align-items:center;background:#201e1d;border-radius:14px;padding:4px 6px 4px 14px;font-size:15px"><span>{{ r.time }}</span><span style="opacity:.65;flex:1;margin-inline-start:12px">{{ r.trig }}</span><button onClick="{{ r.rm }}" style="border:0;background:transparent;color:#f5ead8;opacity:.6;cursor:pointer;font-size:22px;min-width:44px;min-height:44px">×</button></div></sc-for></div></div>
+  </div>
+    <div style="flex:none;padding:10px 20px 12px;background:linear-gradient(to top,rgba(0,0,0,.35),transparent)"><div style="display:flex;gap:10px"><button onClick="{{ crave }}" style="flex:.85;min-height:68px;border-radius:999px;border:2px solid #f6a06b;cursor:pointer;background:rgba(32,30,29,.85);color:#f6a06b;font-family:'Secular One';font-size:22px">מתחשק לי</button><button onClick="{{ openSheet }}" style="flex:1.15;min-height:68px;border-radius:999px;border:0;cursor:pointer;background:{{ smokeBg }};color:{{ smokeFg }};font-family:'Secular One';font-size:22px;box-shadow:0 6px 18px rgba(0,0,0,.35)">{{ smokeLabel }}</button></div></div>
+  </sc-if>
+
+  <sc-if value="{{ isStats }}" hint-placeholder-val="{{ false }}">
+  <div class="nsb" style="animation:fadeIn .25s ease-out;flex:1;overflow-y:auto;padding:6px 20px 20px">
+    <h2 style="font-size:32px;padding:6px 2px 12px">הנתונים</h2>
+    <div style="display:flex;background:#2e2b25;border-radius:999px;padding:4px;margin-bottom:12px"><sc-for list="{{ secTabs }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.pick }}" style="flex:1;min-height:42px;border-radius:999px;border:0;cursor:pointer;font-size:15px;font-weight:700;background:{{ t.bg }};color:{{ t.fg }}">{{ t.name }}</button></sc-for></div>
+<sc-if value="{{ secOver }}" hint-placeholder-val="{{ true }}">
+    <div style="background:#c67139;color:#201e1d;border-radius:28px;padding:16px;margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-family:'Secular One';font-size:22px">סיכום שבועי</div><div style="font-size:12px;font-weight:700">{{ wkTag }}</div></div><div style="font-size:15px;line-height:1.45;margin-top:8px;font-weight:600">{{ wkLine }}</div><div style="display:flex;gap:8px;margin-top:12px"><div style="flex:1;background:rgba(32,30,29,.14);border-radius:16px;padding:8px 10px"><div style="font-size:12px">ממוצע ליום</div><div style="font-family:'Secular One';font-size:22px">{{ wkAvg }}</div></div><div style="flex:1;background:rgba(32,30,29,.14);border-radius:16px;padding:8px 10px"><div style="font-size:12px">{{ wkMoneyK }}</div><div style="font-family:'Secular One';font-size:22px"><span style="font-size:.62em;opacity:.8;margin-inline-end:.2em">₪</span>{{ wkMoney }}</div></div><div style="flex:1;background:rgba(32,30,29,.14);border-radius:16px;padding:8px 10px"><div style="font-size:12px">שעה בעייתית</div><div style="font-family:'Secular One';font-size:22px">{{ wkHour }}</div></div></div><button onClick="{{ openPoster }}" style="margin-top:12px;width:100%;min-height:46px;border-radius:999px;border:0;background:#201e1d;color:#f5ead8;font-family:'Secular One';font-size:15px;cursor:pointer">ייצא פוסטר</button></div>
+    <div style="background:linear-gradient(160deg,rgba(174,191,146,.2),rgba(198,113,57,.16) 70%),#2e2b25;border-radius:28px;padding:18px;margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-family:'Secular One';font-size:22px">הישגים</div><div style="flex:none;white-space:nowrap;font-family:'Secular One';font-size:15px;color:#aebf92">{{ badgeCount }} מתוך 25</div></div>
+      <div style="height:8px;border-radius:4px;background:rgba(245,234,216,.14);margin-top:10px"><div style="height:8px;border-radius:4px;width:{{ badgePct }}%;background:linear-gradient(90deg,#aebf92,#f6a06b)"></div></div>
+      <div style="font-family:'Secular One';font-size:15px;margin-top:12px">{{ lvlHeader }}</div><div style="font-size:12px;opacity:.75;margin-top:2px">{{ badgeNext }}</div>
+      <div style="display:flex;gap:6px;margin-top:14px"><sc-for list="{{ levelPills }}" as="p" hint-placeholder-count="5"><button onClick="{{ p.pick }}" style="flex:1;min-width:0;min-height:56px;border-radius:16px;border:1px solid {{ p.bd }};background:{{ p.bg }};color:{{ p.fg }};cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0"><span style="font-family:'Secular One';font-size:15px">{{ p.n }}</span><span style="font-size:12px;opacity:.85">{{ p.frac }}</span></button></sc-for></div><sc-if value="{{ achOpen }}" hint-placeholder-val="{{ false }}"><div style="font-family:'Secular One';font-size:15px;margin-top:16px;color:#f6a06b">{{ lvlTitle }}</div><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px"><sc-for list="{{ badges }}" as="b" hint-placeholder-count="7">
+        <div style="width:calc(50% - 5px);box-sizing:border-box;border-radius:22px;padding:12px;background:{{ b.tile }};border:1px solid {{ b.bd }};display:flex;flex-direction:column;align-items:flex-start;gap:8px">
+          <div style="position:relative;width:52px;height:52px;border-radius:50%;background:{{ b.med }};border:2px {{ b.line }} {{ b.mbd }};display:flex;align-items:center;justify-content:center;color:{{ b.fg }};box-shadow:{{ b.glow }}"><svg viewBox="0 0 24 24" style="width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2px;stroke-linecap:round;stroke-linejoin:round"><path d="{{ b.d }}"></path></svg></div>
+          <div><div style="font-family:'Secular One';font-size:15px;line-height:1.2;opacity:{{ b.op }}">{{ b.name }}</div><div style="font-size:12px;opacity:.7;margin-top:2px;line-height:1.3">{{ b.desc }}</div></div>
+          <div style="width:100%"><div style="height:5px;border-radius:3px;background:rgba(245,234,216,.14)"><div style="height:5px;border-radius:3px;width:{{ b.pct }}%;background:{{ b.bar }}"></div></div><div style="font-size:12px;margin-top:4px;font-weight:700;color:{{ b.txt }}">{{ b.prog }}</div></div>
+        </div></sc-for></div></sc-if><button onClick="{{ toggleAch }}" style="margin-top:14px;width:100%;min-height:44px;border-radius:999px;border:1px solid rgba(245,234,216,.3);background:transparent;color:#f5ead8;font-size:15px;font-weight:700;cursor:pointer">{{ achLabel }}</button></div>
+</sc-if>
+    <div style="display:flex;background:#2e2b25;border-radius:999px;padding:4px">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.pick }}" style="flex:1;min-height:40px;border-radius:999px;border:0;cursor:pointer;font-size:15px;font-weight:700;background:{{ t.bg }};color:{{ t.fg }}">{{ t.name }}</button></sc-for>
+    </div>
+<sc-if value="{{ secOver }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="3"><div style="flex:1;background:#2e2b25;border-radius:20px;padding:12px"><div style="font-size:12px;opacity:.6">{{ t.k }}</div><div style="font-family:'Secular One';font-size:22px;margin-top:2px">{{ t.v }}</div></div></sc-for>
+    </div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px">
+      <div style="position:relative;height:150px;display:flex;align-items:flex-end;gap:{{ barGap }}px">
+        <sc-if value="{{ showGoalLine }}" hint-placeholder-val="{{ true }}"><div style="position:absolute;inset-inline:0;bottom:{{ goalPct }}%;border-top:2px dashed #f6a06b;z-index:1"><span style="position:absolute;inset-inline-start:0;top:-18px;font-size:12px;color:#f6a06b;font-weight:700">{{ goalLbl }}</span></div></sc-if>
+        <sc-for list="{{ bars }}" as="b" hint-placeholder-count="7"><div style="flex:1;height:{{ b.h }}%;min-height:2px;border-radius:5px 5px 2px 2px;background:{{ b.bg }}"></div></sc-for>
+      </div>
+      <div style="display:flex;gap:{{ barGap }}px;margin-top:6px"><sc-for list="{{ bars }}" as="b" hint-placeholder-count="7"><div style="flex:1;text-align:center;font-size:12px;opacity:.6;white-space:nowrap;overflow:visible">{{ b.label }}</div></sc-for></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:12px">
+      <div style="flex:1;background:#2e2b25;border-radius:24px;padding:14px"><div style="font-size:12px;opacity:.6">רצף בתוך היעד</div><div style="font-family:'Secular One';font-size:32px;margin-top:2px;color:#aebf92">{{ streak }}</div><div style="font-size:12px;opacity:.6">ימים</div></div>
+      <div style="flex:1.4;background:#2e2b25;border-radius:24px;padding:14px"><div style="font-size:12px;opacity:.6">הוצאה בחודש האחרון</div><div style="font-family:'Secular One';font-size:32px;margin-top:2px"><span style="font-size:.62em;opacity:.8;margin-inline-end:.2em">₪</span>{{ spendMonth }}</div><div style="font-size:12px;opacity:.6"><span style="font-size:.62em;opacity:.8;margin-inline-end:.2em">₪</span>{{ spendYear }} בשנה</div></div>
+    </div>
+</sc-if>
+<sc-if value="{{ secHabits }}" hint-placeholder-val="{{ false }}">
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px"><h4 style="font-size:22px">למה אתה מדליק</h4><div style="font-size:12px;opacity:.6;margin:2px 0 12px">לפי הסיבה שבחרת בכל סיגריה</div><div style="display:flex;flex-direction:column;gap:10px"><sc-for list="{{ trigRows }}" as="r" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:10px"><span style="width:84px;font-size:12px;flex:none">{{ r.name }}</span><div style="flex:1;height:14px;border-radius:7px;background:rgba(245,234,216,.1)"><div style="height:14px;border-radius:7px;width:{{ r.w }}%;background:#c67139"></div></div><span style="width:62px;text-align:end;font-size:12px;flex:none"><b>{{ r.n }}</b> <span style="opacity:.6">{{ r.pct }}%</span></span></div></sc-for></div></div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px"><h4 style="font-size:22px">חלקי היום</h4><div style="font-size:12px;opacity:.6;margin:2px 0 12px">מתי ביום אתה מעשן הכי הרבה</div><div style="display:flex;flex-direction:column;gap:10px"><sc-for list="{{ partRows }}" as="r" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:10px"><span style="width:96px;font-size:12px;flex:none">{{ r.name }}</span><div style="flex:1;height:14px;border-radius:7px;background:rgba(245,234,216,.1)"><div style="height:14px;border-radius:7px;width:{{ r.w }}%;background:#c67139"></div></div><span style="width:62px;text-align:end;font-size:12px;flex:none"><b>{{ r.n }}</b> <span style="opacity:.6">{{ r.pct }}%</span></span></div></sc-for></div></div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px">
+      <h4 style="font-size:22px">מתי אתה מעשן</h4>
+      <div style="font-size:12px;opacity:.6;margin:2px 0 10px">כל שורה יום בשבוע, כל עמודה שעה (00–23)</div>
+      <div style="display:flex;flex-direction:column;gap:3px">
+        <sc-for list="{{ heat }}" as="row" hint-placeholder-count="7"><div style="display:flex;align-items:center;gap:3px"><span style="width:16px;font-size:12px;opacity:.65">{{ row.day }}</span><sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="24"><div style="flex:1;height:18px;border-radius:4px;background:{{ c.bg }}"></div></sc-for></div></sc-for>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;opacity:.68;margin:6px 0 0;padding-inline-start:19px"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+      <div style="font-size:12px;margin-top:8px;opacity:.85">שיא: {{ heatPeak }}</div>
+    </div>
+</sc-if>
+<sc-if value="{{ secBody }}" hint-placeholder-val="{{ false }}">
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px">
+      <h4 style="font-size:22px">במקום זה היית יכול</h4>
+      <div style="font-size:12px;opacity:.6;margin:2px 0 10px">בכסף של התקופה שבחרת: <span style="font-size:.62em;opacity:.8;margin-inline-end:.2em">₪</span>{{ cmpSpend }}. מחירים משוערים.</div>
+      <div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{ cmpRows }}" as="c" hint-placeholder-count="4"><div style="display:flex;align-items:baseline;gap:10px;font-size:15px"><b style="font-family:'Secular One';font-size:22px;min-width:44px;color:#f6a06b">{{ c.n }}</b><span style="flex:1">{{ c.label }}</span><span style="opacity:.68;font-size:12px">{{ c.price }}</span></div></sc-for></div>
+      <div style="font-size:12px;opacity:.7;margin-top:10px">{{ cmpNote }}</div>
+    </div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px">
+      <h4 style="font-size:22px">זמן חיים שאבד</h4>
+      <div style="font-size:12px;opacity:.6;margin:2px 0 10px">הערכה סטטיסטית של כ-11 דקות לסיגריה. לא תחזית אישית.</div>
+      <div style="display:flex;gap:8px"><sc-for list="{{ lostRows }}" as="l" hint-placeholder-count="3"><div style="flex:1;background:#201e1d;border-radius:18px;padding:10px"><div style="font-size:12px;opacity:.6">{{ l.k }}</div><div style="font-family:'Secular One';font-size:22px;margin-top:2px">{{ l.v }}</div></div></sc-for></div>
+    </div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px">
+      <h4 style="font-size:22px">מה קורה בגוף בלי סיגריה</h4>
+      <div style="font-size:12px;opacity:.75;margin:4px 0 12px">עברו <b>{{ sinceLast }}</b> מהסיגריה האחרונה</div>
+      <div style="display:flex;flex-direction:column;gap:12px"><sc-for list="{{ facts }}" as="f" hint-placeholder-count="6">
+        <div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:none;width:22px;height:22px;border-radius:50%;margin-top:2px;border:2px solid {{ f.bd }};background:{{ f.bg }}"></div><div style="flex:1"><div style="font-weight:700;font-size:15px;opacity:{{ f.op }}">{{ f.when }}</div><div style="font-size:15px;line-height:1.4;opacity:{{ f.op }}">{{ f.what }}</div><div style="height:4px;border-radius:2px;background:rgba(245,234,216,.12);margin-top:6px"><div style="height:4px;border-radius:2px;width:{{ f.pct }}%;background:#aebf92"></div></div></div></div>
+      </sc-for></div>
+      <div style="font-size:12px;opacity:.68;margin-top:14px">לפי נתוני האגודה האמריקאית לסרטן. אין בכך תחליף לייעוץ רפואי.</div>
+    </div>
+</sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isGoals }}" hint-placeholder-val="{{ false }}">
+  <div class="nsb" style="animation:fadeIn .25s ease-out;flex:1;overflow-y:auto;padding:6px 20px 20px">
+    <h2 style="font-size:32px;padding:6px 2px 4px">היעדים</h2>
+    <div style="font-size:15px;opacity:.65;padding:0 2px 12px">שבועי וחודשי נמדדים כממוצע יומי. יעד שאתה לא מקיים נשאר כתוב.</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <sc-for list="{{ goalRows }}" as="g" hint-placeholder-count="3">
+        <div style="background:#2e2b25;border-radius:28px;padding:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><div style="font-family:'Secular One';font-size:22px">{{ g.title }}</div><div style="font-size:12px;opacity:.6;margin-top:2px">{{ g.sub }}</div></div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <button onClick="{{ g.dec }}" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:22px;cursor:pointer">−</button>
+              <div style="font-family:'Secular One';font-size:32px;min-width:36px;text-align:center">{{ g.val }}</div>
+              <button onClick="{{ g.inc }}" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:22px;cursor:pointer">+</button>
+            </div>
+          </div>
+          <div style="height:8px;border-radius:4px;background:rgba(245,234,216,.12);margin-top:14px"><div style="height:8px;border-radius:4px;width:{{ g.pct }}%;background:{{ g.bar }}"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px"><span style="opacity:.75">{{ g.cur }}</span><span style="font-weight:700;color:{{ g.bar }}">{{ g.state }}</span></div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div><div style="font-family:'Secular One';font-size:22px">גמילה הדרגתית</div><div style="font-size:12px;opacity:.6;margin-top:2px">היעד היומי יורד ב-1 כל {{ autoDays }} ימים</div></div>
+        <button onClick="{{ toggleAuto }}" style="flex:none;width:58px;height:34px;border-radius:999px;border:0;cursor:pointer;background:{{ autoBg }};position:relative"><span style="position:absolute;top:4px;inset-inline-start:{{ autoKnob }};width:26px;height:26px;border-radius:50%;background:#f5ead8"></span></button>
+      </div>
+      <sc-if value="{{ goalAuto }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:15px"><span style="opacity:.75">כל כמה ימים</span><div style="display:flex;align-items:center;gap:10px"><button onClick="{{ autoDec }}" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:22px;cursor:pointer">−</button><b style="font-family:'Secular One';font-size:22px">{{ autoDays }}</b><button onClick="{{ autoInc }}" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:22px;cursor:pointer">+</button></div></div>
+      </sc-if>
+    </div>
+  <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-family:'Secular One';font-size:22px">אתגר שבועי</div><div style="font-size:12px;opacity:.68;margin-top:2px">משימה אחת קטנה. מופיע בבית רק כשהוא פעיל.</div></div><button onClick="{{ toggleCh }}" style="flex:none;width:58px;height:34px;border-radius:999px;border:0;cursor:pointer;background:{{ chBg }};position:relative"><span style="position:absolute;top:4px;inset-inline-start:{{ chKnob }};width:26px;height:26px;border-radius:50%;background:#f5ead8"></span></button></div>
+      <sc-if value="{{ chOn }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:8px;margin-top:14px"><sc-for list="{{ chOptions }}" as="o" hint-placeholder-count="6"><button onClick="{{ o.pick }}" style="text-align:start;min-height:48px;padding:0 16px;border-radius:18px;cursor:pointer;font-size:15px;font-weight:700;border:2px solid {{ o.bd }};background:#201e1d;color:#f5ead8">{{ o.name }}</button></sc-for></div>
+      <sc-if value="{{ chCustomOn }}" hint-placeholder-val="{{ false }}"><input value="{{ chCustom }}" onChange="{{ onChCustom }}" placeholder="למשל: בלי סיגריה בהפסקת הצהריים" style="width:100%;box-sizing:border-box;margin-top:10px;min-height:48px;border-radius:999px;border:2px solid #c67139;background:#201e1d;color:#f5ead8;font-size:16px;padding:0 18px;outline:none"></sc-if></sc-if></div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px"><div style="font-family:'Secular One';font-size:22px">יעד חיסכון</div><div style="font-size:12px;opacity:.6;margin:2px 0 12px">מה אתה רוצה לקנות? ההפרש מהכמות שעישנת פעם יצטבר לשם.</div>
+      <input value="{{ saveName }}" onChange="{{ onSaveName }}" placeholder="מה לקנות" style="width:100%;box-sizing:border-box;min-width:0;min-height:48px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:#201e1d;color:#f5ead8;padding:0 18px;font-size:15px;outline:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:10px"><button onClick="{{ savePriceDec }}" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:22px;cursor:pointer">−</button><div style="display:flex;align-items:baseline;gap:4px"><span style="font-family:'Secular One';font-size:22px">₪</span><span style="font-family:'Secular One';font-size:32px">{{ savePrice }}</span></div><button onClick="{{ savePriceInc }}" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:22px;cursor:pointer">+</button></div>
+      <div style="height:8px;border-radius:4px;background:rgba(245,234,216,.12);margin-top:14px"><div style="height:8px;border-radius:4px;width:{{ savePct }}%;background:#aebf92"></div></div><div style="font-size:12px;margin-top:6px;opacity:.8"><span style="font-size:.62em;opacity:.8;margin-inline-end:.2em">₪</span>{{ savedTotal }} ממומנים · {{ savePct }}%</div></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isWindows }}" hint-placeholder-val="{{ false }}">
+  <div class="nsb" style="animation:fadeIn .25s ease-out;flex:1;overflow-y:auto;padding:6px 20px 20px">
+    <h2 style="font-size:32px;padding:6px 2px 4px">חלונות זמן</h2>
+    <div style="font-size:15px;opacity:.65;padding:0 2px 12px">כל סיגריה מקבלת חלון. מוקדם מהחלון, האפליקציה תדע ותגיב.</div>
+    <div style="display:flex;background:#2e2b25;border-radius:999px;padding:4px"><sc-for list="{{ winModes }}" as="m" hint-placeholder-count="3"><button onClick="{{ m.pick }}" style="flex:1;min-height:42px;border-radius:999px;border:0;cursor:pointer;font-size:12px;font-weight:700;background:{{ m.bg }};color:{{ m.fg }}">{{ m.name }}</button></sc-for></div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px">
+      <div style="font-size:12px;opacity:.6">היום (00–24)</div>
+      <div style="position:relative;height:40px;margin-top:10px;background:#201e1d;border-radius:12px">
+        <sc-for list="{{ strip }}" as="s" hint-placeholder-count="6"><div style="position:absolute;top:8px;right:{{ s.r }}%;width:12px;height:24px;margin-right:-6px;border-radius:6px;background:{{ s.bg }}"></div></sc-for>
+        <div style="position:absolute;top:-4px;bottom:-4px;right:{{ nowPct }}%;width:2px;background:#f5ead8"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;opacity:.68;margin-top:4px"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+    </div>
+    <sc-if value="{{ showFixed }}" hint-placeholder-val="{{ true }}">
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px">
+      <div style="font-family:'Secular One';font-size:22px">שעות קבועות</div>
+      <div style="font-size:12px;opacity:.6;margin:2px 0 12px">סיגריה מס׳ N מותרת רק בשעה ה-N ברשימה</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <sc-for list="{{ timeChips }}" as="c" hint-placeholder-count="6"><button onClick="{{ c.rm }}" style="min-height:44px;padding:0 14px;border-radius:999px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }};font-size:15px;font-weight:700;cursor:pointer;display:flex;gap:8px;align-items:center"><span style="opacity:.68;font-size:12px">{{ c.n }}</span>{{ c.t }}<span style="opacity:.6">×</span></button></sc-for>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px"><input type="time" value="{{ newTime }}" onChange="{{ onNewTime }}" style="flex:1;min-height:48px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:#201e1d;color:#f5ead8;padding:0 16px;font-size:15px"><button onClick="{{ addTime }}" style="min-height:48px;padding:0 20px;border-radius:999px;border:0;background:#c67139;color:#201e1d;font-family:'Secular One';font-size:15px;cursor:pointer">הוסף חלון</button></div>
+    </div>
+    </sc-if>
+    <sc-if value="{{ showGap }}" hint-placeholder-val="{{ true }}">
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-family:'Secular One';font-size:22px">מרווח מינימלי</div><div style="font-size:12px;opacity:.6;margin-top:2px">בין סיגריה לסיגריה</div></div>
+        <div style="display:flex;align-items:center;gap:10px"><button onClick="{{ gapDec }}" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:22px;cursor:pointer">−</button><div style="text-align:center;min-width:56px"><div style="font-family:'Secular One';font-size:32px;line-height:1">{{ gap }}</div><div style="font-size:12px;opacity:.6">דקות</div></div><button onClick="{{ gapInc }}" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:22px;cursor:pointer">+</button></div>
+      </div>
+    </div>
+    </sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+  <div class="nsb" style="animation:fadeIn .25s ease-out;flex:1;overflow-y:auto;padding:6px 20px 20px">
+    <h2 style="font-size:32px;padding:6px 2px 12px">הגדרות</h2>
+    <button onClick="{{ tg_voice }}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:12px 18px;border-radius:24px;border:0;background:#2e2b25;color:#f5ead8;cursor:pointer;text-align:start;margin-top:12px"><div style="flex:1;min-width:0"><div style="font-family:'Secular One';font-size:22px">הקול שמדבר אליך</div><div style="font-size:12px;opacity:.7;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sm_voice }}</div></div><svg viewBox="0 0 24 24" style="flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round;transform:{{ ch_voice }}"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+    <sc-if value="{{ op_voice }}" hint-placeholder-val="{{ false }}"><div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:8px"><div style="font-family:'Secular One';font-size:22px;margin-bottom:10px">מי מדבר אליך</div><div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{ voices }}" as="v" hint-placeholder-count="3"><button onClick="{{ v.pick }}" style="text-align:start;cursor:pointer;border-radius:24px;padding:16px 18px;border:2px solid {{ v.bd }};background:#201e1d;color:#f5ead8"><div style="font-family:'Secular One';font-size:22px;display:flex;align-items:center;gap:8px"><sc-if value="{{ v.isVA }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg></sc-if><sc-if value="{{ v.isVF }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></sc-if><sc-if value="{{ v.isVM }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg></sc-if><sc-if value="{{ v.isVC }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg></sc-if><sc-if value="{{ v.isVU }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="14" r="8"></circle><path d="M12 14V10"></path><path d="M9 2h6"></path></svg></sc-if><sc-if value="{{ v.isVH }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"></path><path d="m18 2 4 4-4 4"></path><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"></path><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"></path><path d="m18 14 4 4-4 4"></path></svg></sc-if>{{ v.name }}</div><div style="opacity:.7;font-size:15px;margin-top:3px;line-height:1.4">{{ v.desc }}</div><div style="margin-top:8px;font-size:12px;color:#f6a06b;line-height:1.4">{{ v.sample }}</div></button></sc-for></div></div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px"><div style="font-family:'Secular One';font-size:22px">הקול שלי</div><div style="font-size:12px;opacity:.6;margin:2px 0 12px;line-height:1.4">עד 10 משפטים משלך. הם מתערבבים עם שאר המשפטים. אפשר להשתמש ב: {name} {count} {goal} {time} {cigs} {spend}</div>
+      <div style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{ myLines }}" as="l" hint-placeholder-count="2"><button onClick="{{ l.rm }}" style="text-align:start;min-height:44px;padding:8px 14px;border-radius:16px;border:1px solid #c67139;background:rgba(198,113,57,.16);color:#f5ead8;font-size:15px;cursor:pointer;display:flex;justify-content:space-between;gap:8px"><span>{{ l.t }}</span><span style="opacity:.6">×</span></button></sc-for></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><input value="{{ newLine }}" onChange="{{ onNewLine }}" placeholder="כתוב משפט" style="flex:1;min-width:0;min-height:48px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:#201e1d;color:#f5ead8;padding:0 18px;font-size:15px;outline:none"><button onClick="{{ addLine }}" style="min-height:48px;padding:0 20px;border-radius:999px;border:0;background:#c67139;color:#201e1d;font-family:'Secular One';font-size:15px;cursor:pointer">הוסף</button></div><div style="font-size:12px;opacity:.68;margin-top:6px">{{ lineCount }} מתוך 10</div></div>
+    </div></sc-if>
+    <button onClick="{{ tg_prod }}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:12px 18px;border-radius:24px;border:0;background:#2e2b25;color:#f5ead8;cursor:pointer;text-align:start;margin-top:12px"><div style="flex:1;min-width:0"><div style="font-family:'Secular One';font-size:22px">המוצר שלך</div><div style="font-size:12px;opacity:.7;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sm_prod }}</div></div><svg viewBox="0 0 24 24" style="flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round;transform:{{ ch_prod }}"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+    <sc-if value="{{ op_prod }}" hint-placeholder-val="{{ false }}"><div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:8px">
+      <div style="font-family:'Secular One';font-size:22px">מה אתה מעשן</div>
+      <div style="display:flex;background:#201e1d;border-radius:999px;padding:4px;margin-top:10px"><button onClick="{{ setPack }}" style="flex:1;min-height:42px;border-radius:999px;border:0;cursor:pointer;font-weight:700;font-size:15px;background:{{ packSegBg }};color:{{ packSegFg }}">קופסה</button><button onClick="{{ setRoll }}" style="flex:1;min-height:42px;border-radius:999px;border:0;cursor:pointer;font-weight:700;font-size:15px;background:{{ rollSegBg }};color:{{ rollSegFg }}">טבק לגלגול</button></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><sc-for list="{{ brandChips }}" as="b" hint-placeholder-count="5"><button onClick="{{ b.pick }}" style="min-height:44px;padding:0 16px;border-radius:999px;cursor:pointer;font-size:15px;font-weight:700;border:1px solid {{ b.bd }};background:{{ b.bg }};color:{{ b.fg }}">{{ b.name }}</button></sc-for></div><sc-if value="{{ showCustom }}" hint-placeholder-val="{{ false }}"><input value="{{ customBrand }}" onChange="{{ onCustom }}" placeholder="כתוב את הסוג" style="width:100%;box-sizing:border-box;margin-top:10px;min-height:48px;border-radius:999px;border:2px solid #c67139;background:#2e2b25;color:#f5ead8;font-size:15px;padding:0 20px;outline:none"></sc-if>
+      <div style="display:flex;background:#201e1d;border-radius:999px;padding:4px;margin-top:12px"><button onClick="{{ pickDutyNo }}" style="flex:1;min-height:42px;border-radius:999px;border:0;cursor:pointer;font-weight:700;font-size:15px;background:{{ dutyNoSegBg }};color:{{ dutyNoSegFg }}">קנייה רגילה</button><button onClick="{{ pickDutyYes }}" style="flex:1;min-height:42px;border-radius:999px;border:0;cursor:pointer;font-weight:700;font-size:15px;background:{{ dutyYesSegBg }};color:{{ dutyYesSegFg }}">דיוטי פרי</button></div>
+    </div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px">
+      <div style="font-family:'Secular One';font-size:22px">מחיר {{ unitName }}</div>
+      <div style="font-size:12px;opacity:.6;margin-top:2px"><span style="font-size:.62em;opacity:.8;margin-inline-end:.2em">₪</span>{{ perCigStr }} לסיגריה. ערוך ידנית אם שילמת אחרת.</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:10px"><button onClick="{{ priceDec }}" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:22px;cursor:pointer">−</button><div style="display:flex;align-items:baseline;gap:4px"><span style="font-family:'Secular One';font-size:22px">₪</span><input type="number" value="{{ price }}" onChange="{{ onPrice }}" style="width:84px;background:transparent;border:0;border-bottom:2px solid #c67139;color:#f5ead8;font-family:'Secular One';font-size:32px;text-align:center;outline:none"></div><button onClick="{{ priceInc }}" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:22px;cursor:pointer">+</button></div>
+      <button onClick="{{ resetPrice }}" style="margin-top:12px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f6a06b;font-size:15px;font-weight:700;cursor:pointer">חזור למחיר מוצע (<span style="font-size:.62em;opacity:.8;margin-inline-end:.2em">₪</span>{{ presetPrice }})</button>
+    </div>
+<div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px"><div style="font-family:'Secular One';font-size:22px">{{ unitPl }} החודש</div><div style="font-size:12px;opacity:.7;margin-top:2px">טעית בספירה? אפשר לתקן.</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:10px"><button onClick="{{ packsDec }}" style="width:48px;height:48px;border-radius:50%;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:22px;cursor:pointer">−</button><div style="text-align:center"><div style="font-family:'Secular One';font-size:32px;line-height:1">{{ packs }}</div><div style="font-size:12px;opacity:.7;margin-top:4px"><span style="font-size:.62em;opacity:.8;margin-inline-end:.2em">₪</span>{{ packsSpend }}</div></div><button onClick="{{ packsInc }}" style="width:48px;height:48px;border-radius:50%;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:22px;cursor:pointer">+</button></div>
+      <button onClick="{{ packDone }}" style="margin-top:12px;width:100%;min-height:52px;border-radius:999px;border:0;background:#c67139;color:#201e1d;font-family:'Secular One';font-size:15px;cursor:pointer">נגמרה {{ unitName }}</button></div>
+    </div></sc-if>
+    <button onClick="{{ tg_adapt }}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:12px 18px;border-radius:24px;border:0;background:#2e2b25;color:#f5ead8;cursor:pointer;text-align:start;margin-top:12px"><div style="flex:1;min-width:0"><div style="font-family:'Secular One';font-size:22px">התאמה אישית</div><div style="font-size:12px;opacity:.7;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sm_adapt }}</div></div><svg viewBox="0 0 24 24" style="flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round;transform:{{ ch_adapt }}"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+    <sc-if value="{{ op_adapt }}" hint-placeholder-val="{{ false }}"><div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px"><div style="font-family:'Secular One';font-size:22px">הסיבות שלך</div><div style="font-size:12px;opacity:.6;margin:2px 0 12px">הרשימה שמופיעה כשמדליקים. לחיצה מסירה.</div><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ myTrigs }}" as="t" hint-placeholder-count="7"><button onClick="{{ t.rm }}" style="min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #c67139;background:rgba(198,113,57,.16);color:#f5ead8;font-size:15px;font-weight:700;cursor:pointer">{{ t.name }} <span style="opacity:.6">×</span></button></sc-for></div><div style="display:flex;gap:8px;margin-top:12px"><input value="{{ newTrig }}" onChange="{{ onNewTrig }}" placeholder="סיבה חדשה" style="flex:1;min-width:0;min-height:48px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:#201e1d;color:#f5ead8;font-size:15px;padding:0 18px;outline:none"><button onClick="{{ addTrig }}" style="min-height:48px;padding:0 20px;border-radius:999px;border:0;background:#c67139;color:#201e1d;font-family:'Secular One';font-size:15px;cursor:pointer">הוסף</button></div></div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px"><div style="font-family:'Secular One';font-size:22px">הסיגריה האחרונה</div><div style="font-size:12px;opacity:.68;margin:2px 0 12px;line-height:1.4">אחרי השעה הזו נציע לך להצהיר שזו האחרונה היום. אחרי הצהרה, כל סיגריה נוספת דורשת לחיצה ארוכה, והטון תמיד אגרסיבי.</div><div style="display:flex;align-items:center;gap:10px"><span style="font-size:14px;opacity:.75">בדרך כלל האחרונה שלי בשעה</span><input type="time" value="{{ lastTime }}" onChange="{{ onLastTime }}" style="flex:1;min-width:0;min-height:48px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:#201e1d;color:#f5ead8;padding:0 18px;font-size:16px;outline:none"></div></div>
+    </div></sc-if>
+    <button onClick="{{ tg_notif }}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:12px 18px;border-radius:24px;border:0;background:#2e2b25;color:#f5ead8;cursor:pointer;text-align:start;margin-top:12px"><div style="flex:1;min-width:0"><div style="font-family:'Secular One';font-size:22px">התראות ושיתוף</div><div style="font-size:12px;opacity:.7;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sm_notif }}</div></div><svg viewBox="0 0 24 24" style="flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round;transform:{{ ch_notif }}"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+    <sc-if value="{{ op_notif }}" hint-placeholder-val="{{ false }}"><div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-family:'Secular One';font-size:22px">סיכום שבועי בפוש</div><div style="font-size:12px;opacity:.6;margin-top:2px">בקול שבחרת</div></div><button onClick="{{ toggleWk }}" style="flex:none;width:58px;height:34px;border-radius:999px;border:0;cursor:pointer;background:{{ wkBg }};position:relative"><span style="position:absolute;top:4px;inset-inline-start:{{ wkKnob }};width:26px;height:26px;border-radius:50%;background:#f5ead8"></span></button></div>
+      <sc-if value="{{ wkOn }}" hint-placeholder-val="{{ true }}"><div style="font-size:12px;opacity:.7;margin:12px 0 8px">באיזה יום</div><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ wkDayChips }}" as="c" hint-placeholder-count="7"><button onClick="{{ c.pick }}" style="min-width:44px;min-height:44px;padding:0 10px;border-radius:999px;cursor:pointer;font-size:15px;font-weight:700;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }}">{{ c.name }}</button></sc-for></div><div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span style="font-size:12px;opacity:.7">בשעה</span><input type="time" value="{{ wkTime }}" onChange="{{ onWkTime }}" style="flex:1;min-width:0;min-height:48px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:#201e1d;color:#f5ead8;padding:0 18px;font-size:15px;outline:none"></div></sc-if></div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-family:'Secular One';font-size:22px">חבר שעוקב</div><div style="font-size:12px;opacity:.6;margin-top:2px">סיכום יומי למישהו שבחרת</div></div><button onClick="{{ toggleFr }}" style="flex:none;width:58px;height:34px;border-radius:999px;border:0;cursor:pointer;background:{{ frBg }};position:relative"><span style="position:absolute;top:4px;inset-inline-start:{{ frKnob }};width:26px;height:26px;border-radius:50%;background:#f5ead8"></span></button></div>
+      <input value="{{ frName }}" onChange="{{ onFrName }}" placeholder="שם החבר" style="width:100%;box-sizing:border-box;margin-top:12px;min-width:0;min-height:48px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:#201e1d;color:#f5ead8;padding:0 18px;font-size:15px;outline:none">
+      <sc-if value="{{ frOn }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;margin-top:10px"><span style="font-size:12px;opacity:.7">נשלח בשעה</span><input type="time" value="{{ frTime }}" onChange="{{ onFrTime }}" style="flex:1;min-width:0;min-height:48px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:#201e1d;color:#f5ead8;padding:0 18px;font-size:15px;outline:none"></div></sc-if>
+      <button onClick="{{ openPoster }}" style="margin-top:12px;width:100%;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:#c67139;color:#201e1d;font-family:'Secular One';font-size:15px;cursor:pointer">ייצא פוסטר לשיתוף</button></div>
+    </div></sc-if>
+    <button onClick="{{ tg_data }}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:12px 18px;border-radius:24px;border:0;background:#2e2b25;color:#f5ead8;cursor:pointer;text-align:start;margin-top:12px"><div style="flex:1;min-width:0"><div style="font-family:'Secular One';font-size:22px">מראה, נתונים ועזרה</div><div style="font-size:12px;opacity:.7;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sm_data }}</div></div><svg viewBox="0 0 24 24" style="flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round;transform:{{ ch_data }}"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+    <sc-if value="{{ op_data }}" hint-placeholder-val="{{ false }}"><div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-family:'Secular One';font-size:22px">מצב בהיר</div><div style="font-size:12px;opacity:.6;margin-top:2px">לקריאה בשמש</div></div><button onClick="{{ toggleLight }}" style="flex:none;width:58px;height:34px;border-radius:999px;border:0;cursor:pointer;background:{{ lightBg }};position:relative"><span style="position:absolute;top:4px;inset-inline-start:{{ lightKnob }};width:26px;height:26px;border-radius:50%;background:#f5ead8"></span></button></div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px"><div style="font-family:'Secular One';font-size:22px">גיבוי ושחזור</div><div style="font-size:12px;opacity:.6;margin:2px 0 12px;line-height:1.4">הנתונים נשמרים אוטומטית במכשיר הזה. אפשר להוריד גיבוי ולהחזיר אותו בכל זמן.</div>
+      <button onClick="{{ backup }}" style="width:100%;min-height:48px;border-radius:999px;border:0;background:#c67139;color:#201e1d;font-family:'Secular One';font-size:15px;cursor:pointer">הורד גיבוי</button>
+      <label style="display:flex;align-items:center;justify-content:center;margin-top:8px;min-height:48px;border-radius:999px;border:1px solid rgba(245,234,216,.25);font-size:15px;font-weight:700;cursor:pointer">שחזר מקובץ<input type="file" accept=".json,application/json" onChange="{{ restore }}" style="display:none"></label>
+      <button onClick="{{ wipe }}" style="margin-top:8px;width:100%;min-height:44px;border-radius:999px;border:0;background:transparent;color:#ff9b86;font-size:12px;cursor:pointer">מחק את כל הנתונים</button></div>
+    <button onClick="{{ goHowto }}" style="margin-top:12px;width:100%;min-height:48px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:15px;cursor:pointer">איך משתמשים באפליקציה</button>
+    <button onClick="{{ resetDay }}" style="margin-top:12px;width:100%;min-height:48px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:transparent;color:#ff9b86;font-size:15px;font-weight:700;cursor:pointer">איפוס נתוני היום</button>
+    <button onClick="{{ restartOb }}" style="margin-top:12px;width:100%;min-height:48px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:15px;cursor:pointer">הרצת ההיכרות מחדש</button>
+    </div></sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isTips }}" hint-placeholder-val="{{ false }}">
+  <div class="nsb" style="animation:fadeIn .25s ease-out;flex:1;overflow-y:auto;padding:6px 20px 20px">
+    <h2 style="font-size:32px;padding:6px 2px 4px">מתחשק לך? נחכה 5 דקות</h2>
+    <div style="font-size:15px;opacity:.65;padding:0 2px 12px;line-height:1.5">הצורך מגיע בגל. לרוב הוא שוכך תוך כמה דקות, גם אם לא עושים כלום.</div>
+    <div style="background:#2e2b25;border-radius:28px;padding:18px">
+      <div style="font-size:12px;opacity:.65">חמש דקות בלי</div>
+      <div style="font-family:'Secular One';font-size:56px;line-height:1.1;margin:4px 0 10px">{{ cravingBig }}</div>
+      <sc-if value="{{ cravingIdle }}" hint-placeholder-val="{{ true }}"><button onClick="{{ startCraving }}" style="width:100%;min-height:56px;border-radius:999px;border:0;background:#c67139;color:#201e1d;font-family:'Secular One';font-size:22px;cursor:pointer">מתחיל לחכות</button></sc-if>
+      <sc-if value="{{ cravingRun }}" hint-placeholder-val="{{ false }}"><div style="font-size:15px;opacity:.8;margin-bottom:10px">תשתה מים. תנשום. הגל עובר.</div><button onClick="{{ stopCraving }}" style="width:100%;min-height:48px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:transparent;color:#f5ead8;font-size:15px;font-weight:700;cursor:pointer">הפסק</button></sc-if>
+      <sc-if value="{{ cravingDone }}" hint-placeholder-val="{{ false }}"><div style="font-size:15px;line-height:1.4;margin-bottom:10px;color:#aebf92;font-weight:700">עברו חמש דקות. עמדת בזה, וחסכת סיגריה (<span style="font-size:.62em;opacity:.8;margin-inline-end:.2em">₪</span>{{ cravingSaved }}).</div><div style="font-size:12px;opacity:.7;margin-bottom:10px">סיגריות שנחסכו עד היום: {{ avoided }}</div><button onClick="{{ stopCraving }}" style="width:100%;min-height:48px;border-radius:999px;border:0;background:#c67139;color:#201e1d;font-family:'Secular One';font-size:15px;cursor:pointer">מצוין, סגור</button></sc-if>
+      <button onClick="{{ gaveUp }}" style="margin-top:10px;width:100%;min-height:52px;border-radius:999px;border:2px solid #aebf92;background:transparent;color:#aebf92;font-family:'Secular One';font-size:22px;cursor:pointer">ויתרתי על הסיגריה</button>
+    </div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px">
+      <div style="font-family:'Secular One';font-size:22px">לפי הסיבה</div>
+      <div style="font-size:12px;opacity:.6;margin:2px 0 10px">מה גרם לך לרצות?</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ tipChips }}" as="c" hint-placeholder-count="6"><button onClick="{{ c.pick }}" style="min-height:44px;padding:0 16px;border-radius:999px;cursor:pointer;font-size:15px;font-weight:700;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }}">{{ c.name }}</button></sc-for></div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px"><sc-for list="{{ tipList }}" as="t" hint-placeholder-count="3"><div style="display:flex;gap:12px;align-items:baseline;font-size:15px;line-height:1.4"><b style="font-family:'Secular One';font-size:22px;color:#f6a06b;min-width:20px">{{ t.n }}</b><span>{{ t.t }}</span></div></sc-for></div>
+    </div>
+    <div style="background:#2e2b25;border-radius:28px;padding:16px;margin-top:12px">
+      <div style="font-family:'Secular One';font-size:22px">תמיד עובד</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px"><sc-for list="{{ tipGeneric }}" as="t" hint-placeholder-count="6"><div style="display:flex;gap:12px;align-items:baseline;font-size:15px;line-height:1.4"><b style="font-family:'Secular One';font-size:22px;color:#f6a06b;min-width:20px">{{ t.n }}</b><span>{{ t.t }}</span></div></sc-for></div>
+    </div>
+        <button onClick="{{ goHome }}" style="margin-top:12px;width:100%;min-height:52px;border-radius:999px;border:0;background:#c67139;color:#201e1d;font-family:'Secular One';font-size:22px;cursor:pointer">חזרה לבית</button>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isHowto }}" hint-placeholder-val="{{ false }}">
+  <div class="nsb" style="animation:fadeIn .25s ease-out;flex:1;overflow-y:auto;padding:24px 22px 20px;display:flex;flex-direction:column">
+    <div style="align-self:flex-start;background:#f5ead8;color:#0f0e0d;font-family:'Secular One';font-size:12px;padding:2px 10px">רגע לפני</div>
+    <h1 style="font-size:32px;line-height:1.1;margin-top:12px">איך זה עובד?</h1>
+    <p style="opacity:.7;font-size:15px;line-height:1.5;margin:10px 0 16px">הרעיון פשוט: האפליקציה נכנסת לפני {{ howVerb }}, לא אחרי.</p>
+    <div style="display:flex;flex-direction:column;gap:10px"><sc-for list="{{ howSteps }}" as="h" hint-placeholder-count="4"><div style="background:#2e2b25;border-radius:24px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start"><b style="font-family:'Secular One';font-size:32px;color:#f6a06b;line-height:1">{{ h.n }}</b><div><div style="font-family:'Secular One';font-size:22px;line-height:1.25">{{ h.t }}</div><div style="font-size:12px;opacity:.7;margin-top:3px;line-height:1.4">{{ h.d }}</div></div></div></sc-for></div>
+    <div style="border:1px dashed rgba(245,234,216,.35);border-radius:20px;padding:12px 14px;margin-top:12px;font-size:12px;line-height:1.45;opacity:.85">טיפ: שים את האפליקציה במסך הראשי של הטלפון, צמוד ל{{ howNear }}.</div>
+    <button onClick="{{ finishHowto }}" style="margin-top:auto;width:100%;min-height:58px;border-radius:999px;border:0;background:#c67139;color:#201e1d;font-family:'Secular One';font-size:22px;cursor:pointer;margin-top:18px">הבנתי, מתחילים</button>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
+  <div style="flex:none;height:calc(72px + env(safe-area-inset-bottom,0px));background:{{ tabBg }};border-top:1px solid rgba(245,234,216,.12);display:flex;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))">
+    <button onClick="{{ goHome }}" style="flex:1;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;color:{{ tcHome }}"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>בית</button>
+    <button onClick="{{ goStats }}" style="flex:1;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;color:{{ tcStats }}"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>נתונים</button>
+    <button onClick="{{ goGoals }}" style="flex:1;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;color:{{ tcGoals }}"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>יעדים</button>
+    <button onClick="{{ goWindows }}" style="flex:1;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;color:{{ tcWindows }}"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>חלונות</button>
+    <button onClick="{{ goSettings }}" style="flex:1;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;color:{{ tcSettings }}"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><line x1="21" x2="14" y1="4" y2="4"></line><line x1="10" x2="3" y1="4" y2="4"></line><line x1="21" x2="12" y1="12" y2="12"></line><line x1="8" x2="3" y1="12" y2="12"></line><line x1="21" x2="16" y1="20" y2="20"></line><line x1="12" x2="3" y1="20" y2="20"></line><line x1="14" x2="14" y1="2" y2="6"></line><line x1="8" x2="8" y1="10" y2="14"></line><line x1="16" x2="16" y1="18" y2="22"></line></svg>הגדרות</button>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ sheet }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeSheet }}" style="position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;z-index:5">
+    <div onClick="{{ stop }}" style="width:100%;box-sizing:border-box;background:#2e2b25;border-radius:32px 32px 0 0;padding:22px 20px 28px">
+      <h3 style="font-size:22px">מה הסיבה?</h3>
+      <div style="font-size:12px;opacity:.65;margin:4px 0 14px">בחר טריגר. הוא ישמש אותך למצוא את הדפוס.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ trigChips }}" as="t" hint-placeholder-count="7"><button onClick="{{ t.pick }}" style="min-height:48px;padding:0 20px;border-radius:999px;border:1px solid {{ t.bd }};background:#201e1d;color:#f5ead8;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px">{{ t.name }}<span style="font-size:12px;opacity:.7;font-weight:400">{{ t.hint }}</span></button></sc-for><button onClick="{{ toggleOther }}" style="min-height:48px;padding:0 20px;border-radius:999px;border:1px dashed #c67139;background:transparent;color:#f6a06b;font-size:15px;font-weight:700;cursor:pointer">אחר…</button></div>
+      <sc-if value="{{ showOther }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;margin-top:12px"><input value="{{ otherText }}" onChange="{{ onOther }}" placeholder="מה הסיבה?" style="flex:1;min-width:0;min-height:48px;border-radius:999px;border:2px solid #c67139;background:#201e1d;color:#f5ead8;font-size:15px;padding:0 18px;outline:none"><button onClick="{{ logOther }}" style="min-height:48px;padding:0 20px;border-radius:999px;border:0;background:#c67139;color:#201e1d;font-family:'Secular One';font-size:15px;cursor:pointer">תעד</button></div></sc-if>
+      <button onClick="{{ goTips }}" style="margin-top:16px;width:100%;min-height:52px;border-radius:999px;border:0;background:#c67139;color:#201e1d;font-family:'Secular One';font-size:22px;cursor:pointer">התחרטתי. תן לי משהו אחר</button>
+      <button onClick="{{ closeSheet }}" style="margin-top:6px;width:100%;min-height:48px;border-radius:999px;border:0;background:transparent;color:#f6a06b;font-size:15px;font-weight:700;cursor:pointer">התחרטתי. לא מדליק.</button>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ confirmLast }}" hint-placeholder-val="{{ false }}"><div onClick="{{ closeConfirm }}" style="position:absolute;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;z-index:6"><div onClick="{{ stop }}" style="width:100%;box-sizing:border-box;background:oklch(0.2 0.08 27);border-radius:32px 32px 0 0;padding:22px 20px 26px;display:flex;flex-direction:column;gap:12px">
+      <div style="align-self:flex-start;background:#f5ead8;color:#0f0e0d;font-family:'Secular One';font-size:12px;padding:2px 10px">אזהרה</div>
+      <h3 style="font-size:32px;line-height:1.1">אמרת שזו האחרונה.</h3>
+      <div style="border:3px solid #f5ead8;background:#0f0e0d;padding:12px 14px;font-family:'Secular One';font-size:18px;line-height:1.35">{{ confirmLine }}</div>
+      <div style="font-size:14px;opacity:.8">כדי להמשיך צריך לחיצה ארוכה.</div>
+      <button onPointerDown="{{ holdStart }}" onPointerUp="{{ holdEnd }}" onPointerLeave="{{ holdEnd }}" onPointerCancel="{{ holdEnd }}" style="position:relative;overflow:hidden;touch-action:none;user-select:none;width:100%;min-height:58px;border-radius:999px;border:2px solid #f5ead8;background:transparent;color:#f5ead8;cursor:pointer"><div style="position:absolute;top:0;bottom:0;inset-inline-start:0;width:0;background:#c67139;animation:{{ holdAnim }}"></div><span style="position:relative;font-family:'Secular One';font-size:18px">לחיצה ארוכה: אני מדליק בכל זאת</span></button>
+      <button onClick="{{ cancelLast }}" style="width:100%;min-height:52px;border-radius:999px;border:0;background:#f5ead8;color:#201e1d;font-family:'Secular One';font-size:18px;cursor:pointer">התחרטתי. תן לי משהו אחר</button>
+    </div></div></sc-if>
+  <sc-if value="{{ retroOpen }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeRetro }}" style="position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;z-index:5">
+    <div onClick="{{ stop }}" style="width:100%;box-sizing:border-box;background:#2e2b25;border-radius:32px 32px 0 0;padding:22px 20px 26px">
+      <h3 style="font-size:22px">שכחתי לעדכן</h3>
+      <div style="font-size:12px;opacity:.65;margin:4px 0 12px">מתי עישנת?</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ retroChips }}" as="c" hint-placeholder-count="5"><button onClick="{{ c.pick }}" style="min-height:44px;padding:0 16px;border-radius:999px;cursor:pointer;font-size:15px;font-weight:700;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }}">{{ c.name }}</button></sc-for></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span style="font-size:12px;opacity:.65">או בשעה</span><input type="time" value="{{ retroTime }}" onChange="{{ onRetroTime }}" style="flex:1;min-height:48px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:#201e1d;color:#f5ead8;padding:0 16px;font-size:15px"></div>
+      <div style="font-size:12px;opacity:.65;margin:16px 0 8px">ומה הסיבה? (הלחיצה מוסיפה)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ retroTrigs }}" as="t" hint-placeholder-count="7"><button onClick="{{ t.pick }}" style="min-height:46px;padding:0 18px;border-radius:999px;border:1px solid rgba(245,234,216,.25);background:#201e1d;color:#f5ead8;font-size:15px;font-weight:700;cursor:pointer">{{ t.name }}</button></sc-for></div>
+      <button onClick="{{ closeRetro }}" style="margin-top:14px;width:100%;min-height:46px;border-radius:999px;border:0;background:transparent;color:#f6a06b;font-size:15px;font-weight:700;cursor:pointer">ביטול</button>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ hasRoast }}" hint-placeholder-val="{{ false }}">
+  <div class="nsb" style="position:absolute;inset:0;z-index:9;background:{{ overlayBg }};display:flex;flex-direction:column;gap:12px;padding:46px 22px 24px;box-sizing:border-box;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="display:inline-flex;align-items:center;gap:6px;background:#f5ead8;color:#0f0e0d;font-family:'Secular One';font-size:15px;padding:3px 12px"><sc-if value="{{ isVA }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg></sc-if><sc-if value="{{ isVF }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></sc-if><sc-if value="{{ isVM }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg></sc-if><sc-if value="{{ isVC }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg></sc-if><sc-if value="{{ isVU }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="14" r="8"></circle><path d="M12 14V10"></path><path d="M9 2h6"></path></svg></sc-if><sc-if value="{{ isVH }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"></path><path d="m18 2 4 4-4 4"></path><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"></path><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"></path><path d="m18 14 4 4-4 4"></path></svg></sc-if>{{ roastTag }}</div><div style="font-size:12px;font-weight:700;opacity:.8">{{ roastSub }}</div></div>
+    <h1 style="font-size:44px;line-height:1.05;margin-top:4px">{{ roastTitle }}</h1>
+    <div style="border-radius:20px;border:2px solid #f5ead8;background:radial-gradient(ellipse at 0% 0%,oklch(.3 .12 27),#0f0e0d 65%);padding:18px;font-family:'Secular One';font-size:22px;line-height:1.4;box-shadow:0 10px 28px rgba(0,0,0,.35)">{{ roastLine }}</div>
+    <div style="background:rgba(0,0,0,.35);border-radius:24px;padding:14px 16px">
+      <div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:'Secular One';font-size:44px;line-height:1">{{ count }}</span><span style="font-family:'Secular One';font-size:22px;opacity:.68">/ {{ goal }}</span><span style="margin-inline-start:auto;font-size:12px;opacity:.65">היום</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:10px"><sc-for list="{{ slots }}" as="s" hint-placeholder-count="10"><div style="display:flex;align-items:center;width:calc(33.33% - 5px);height:12px"><div style="width:14px;height:10px;border-radius:0 2px 2px 0;background:#d9a066"></div><div style="flex:1;height:10px;background:{{ s.bb }}"></div><div style="width:7px;height:10px;border-radius:4px 0 0 4px;background:{{ s.eb }};animation:{{ s.an }}"></div></div></sc-for></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <div style="flex:1;background:rgba(0,0,0,.35);border-radius:20px;padding:10px 12px"><div style="font-size:12px;opacity:.65">הסיגריה עלתה</div><div style="font-family:'Secular One';font-size:22px"><span style="font-size:.62em;opacity:.8;margin-inline-end:.2em">₪</span>{{ roastCost }}</div></div>
+      <div style="flex:1;background:rgba(0,0,0,.35);border-radius:20px;padding:10px 12px"><div style="font-size:12px;opacity:.65">היום כבר</div><div style="font-family:'Secular One';font-size:22px"><span style="font-size:.62em;opacity:.8;margin-inline-end:.2em">₪</span>{{ spendToday }}</div></div>
+      <div style="flex:1;background:rgba(0,0,0,.35);border-radius:20px;padding:10px 12px"><div style="font-size:12px;opacity:.65">מהחיים</div><div style="font-family:'Secular One';font-size:22px">{{ roastLost }}</div></div>
+    </div>
+    <div style="background:rgba(0,0,0,.35);border-radius:20px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="font-size:12px;opacity:.75">{{ timerLabel }}</span><span style="font-family:'Secular One';font-size:22px;color:{{ timerColor }}">{{ timerBig }}</span></div>
+    <div style="border:1px solid rgba(245,234,216,.3);border-radius:20px;padding:12px 14px"><div style="font-size:12px;opacity:.65;margin-bottom:2px">בפעם הבאה, במקום</div><div style="font-size:15px;font-weight:700;line-height:1.35">{{ roastTip }}</div></div>
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:6px">
+      <button onClick="{{ ackRoast }}" style="width:100%;min-height:58px;border-radius:999px;border:0;background:#f5ead8;color:#201e1d;font-family:'Secular One';font-size:22px;cursor:pointer">{{ roastBtn }}</button>
+      <sc-if value="{{ offerLast }}" hint-placeholder-val="{{ false }}"><button onClick="{{ declareLast }}" style="width:100%;min-height:52px;border-radius:999px;border:2px solid #f5ead8;background:transparent;color:#f5ead8;font-family:'Secular One';font-size:17px;cursor:pointer">זו הסיגריה האחרונה להיום</button></sc-if>
+      <button onClick="{{ undoLast }}" style="width:100%;min-height:44px;border-radius:999px;border:0;background:transparent;color:#f5ead8;opacity:.75;font-size:15px;cursor:pointer">לחצתי בטעות. בטל</button>
+      <button onClick="{{ goTipsFromRoast }}" style="width:100%;min-height:46px;border-radius:999px;border:0;background:transparent;color:#f5ead8;font-size:15px;font-weight:700;cursor:pointer">תן לי משהו במקום לעשן</button>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ pushOpen }}" hint-placeholder-val="{{ false }}"><button onClick="{{ openPush }}" style="position:absolute;top:40px;inset-inline:10px;z-index:11;text-align:start;border:0;border-radius:22px;padding:12px 16px;background:rgba(245,234,216,.96);color:#201e1d;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45)"><div style="font-size:12px;font-weight:700;opacity:.7">סיכום שבועי · עכשיו</div><div style="font-size:15px;font-weight:700;margin-top:2px">{{ pushText }}</div></button></sc-if>
+  <sc-if value="{{ posterOpen }}" hint-placeholder-val="{{ false }}"><div onClick="{{ closePoster }}" style="position:absolute;inset:0;z-index:12;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box"><div onClick="{{ stop }}" style="width:100%;display:flex;flex-direction:column;gap:10px">
+    <div style="aspect-ratio:3/4;border-radius:28px;position:relative;overflow:hidden;box-sizing:border-box">
+    <sc-if value="{{ ps0 }}" hint-placeholder-val="{{ true }}"><div style="position:absolute;inset:0;background:#c67139;color:#201e1d;padding:20px;display:flex;flex-direction:column;box-sizing:border-box">
+      <div style="position:absolute;width:240px;height:240px;border-radius:50%;background:#d9894f;top:-80px;inset-inline-start:-70px"></div>
+      <div style="position:absolute;width:120px;height:120px;border-radius:50%;background:#aebf92;bottom:90px;inset-inline-end:-40px;opacity:.9"></div>
+      <div style="position:relative;display:flex;justify-content:space-between;align-items:center"><div style="background:#201e1d;color:#f5ead8;font-family:'Secular One';font-size:15px;padding:2px 12px;border-radius:999px">אזהרה</div><div style="font-size:12px;font-weight:700">היום</div></div>
+      <div style="position:relative;display:flex;align-items:baseline;gap:8px;margin-top:10px;white-space:nowrap"><span style="font-family:'Secular One';font-size:150px;line-height:.9">{{ count }}</span><span style="font-family:'Secular One';font-size:36px;opacity:.7">/ {{ goal }}</span></div>
+      <div style="position:relative;font-size:15px;font-weight:700">סיגריות היום</div>
+      <div style="position:relative;display:flex;flex-wrap:wrap;gap:5px;margin-top:12px"><sc-for list="{{ posterDots }}" as="d" hint-placeholder-count="0"><span style="width:14px;height:14px;border-radius:50%;background:{{ d.bg }};border:2px solid {{ d.bd }};box-sizing:border-box"></span></sc-for></div>
+      <div style="position:relative;background:#201e1d;color:#f5ead8;margin-top:14px;padding:12px 16px;border-radius:20px;font-family:'Secular One';font-size:20px;line-height:1.35">{{ warnLine }}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:12px;font-size:12px;font-weight:700;color:#201e1d"><span style="font-family:'Secular One';font-family:'Space Grotesk';letter-spacing:.08em">ASHTRACK</span><span>{{ posterDate }}</span></div>
+    </div></sc-if>
+    <sc-if value="{{ ps1 }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;background:oklch(0.24 0.05 140);color:#f5ead8;padding:22px;display:flex;flex-direction:column;box-sizing:border-box">
+      <div style="position:absolute;width:300px;height:300px;border-radius:50%;background:#7a8a5e;opacity:.45;bottom:-110px;inset-inline-start:-90px"></div>
+      <div style="position:absolute;width:150px;height:150px;border-radius:50%;background:#aebf92;opacity:.3;top:60px;inset-inline-end:-50px"></div>
+      <div style="position:relative;font-size:15px;font-weight:700;opacity:.85">מאז שהתחלתי להפחית</div>
+      <div style="position:relative;font-family:'Secular One';font-size:30px;margin-top:6px">חסכתי</div>
+      <div style="position:relative;display:flex;align-items:baseline;gap:6px;margin-top:6px;white-space:nowrap"><span style="font-family:'Secular One';font-size:44px;color:#aebf92">₪</span><span style="font-family:'Secular One';font-size:104px;line-height:1;color:#aebf92">{{ savedTotal }}</span></div>
+      <div style="position:relative;font-size:15px;font-weight:700;margin-top:8px;max-width:75%;line-height:1.4">ובלי להתפשר על הבריאות. כל סיגריה שלא עישנתי עובדת בשבילי.</div>
+      <div style="position:relative;display:flex;gap:8px;margin-top:auto"><div style="background:rgba(245,234,216,.14);border-radius:999px;padding:8px 14px;font-size:12px;font-weight:700">{{ count }} היום · יעד {{ goal }}</div><div style="background:rgba(245,234,216,.14);border-radius:999px;padding:8px 14px;font-size:12px;font-weight:700">רצף {{ streak }}</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:12px;font-size:12px;font-weight:700;color:#f5ead8"><span style="font-family:'Secular One';font-family:'Space Grotesk';letter-spacing:.08em">ASHTRACK</span><span>{{ posterDate }}</span></div>
+    </div></sc-if>
+    <sc-if value="{{ ps2 }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;background:#f5ead8;color:#201e1d;padding:22px;display:flex;flex-direction:column;align-items:flex-start;box-sizing:border-box">
+      <div style="font-family:'Secular One';font-size:22px;color:#a2551f">הישג</div>
+      <div style="position:relative;width:230px;height:230px;border-radius:50%;background:#c67139;margin-top:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 14px rgba(198,113,57,.22),0 0 0 30px rgba(198,113,57,.1)"><span style="font-family:'Secular One';font-size:110px;line-height:1">{{ streak }}</span><span style="font-size:15px;font-weight:700;margin-top:-2px">ימים ברצף</span></div>
+      <div style="font-family:'Secular One';font-size:26px;line-height:1.25;margin-top:34px">בתוך היעד, יום אחרי יום.</div>
+      <div style="font-size:15px;font-weight:700;opacity:.75;margin-top:4px">היום: {{ count }} מתוך {{ goal }}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:12px;font-size:12px;font-weight:700;color:#201e1d"><span style="font-family:'Secular One';font-family:'Space Grotesk';letter-spacing:.08em">ASHTRACK</span><span>{{ posterDate }}</span></div>
+    </div></sc-if>
+    <sc-if value="{{ ps3 }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;background:linear-gradient(165deg,#c67139,#7a3d17);color:#f5ead8;padding:24px;display:flex;flex-direction:column;box-sizing:border-box">
+      <div style="font-family:'Secular One';font-size:120px;line-height:.7;opacity:.35;height:60px">“</div>
+      <div style="font-family:'Secular One';font-size:34px;line-height:1.3;margin-top:10px">{{ warnLine }}</div>
+      <div style="display:flex;align-items:center;margin-top:28px;height:18px"><div style="width:44px;height:16px;background:#d9a066;border-radius:0 3px 3px 0"></div><div style="flex:1;height:16px;background:#f5ead8"></div><div style="width:14px;height:16px;background:#201e1d;border-radius:8px 0 0 8px"></div></div>
+      <div style="display:flex;gap:10px;margin-top:20px;align-items:baseline"><span style="font-family:'Secular One';font-size:56px;line-height:1">{{ count }}</span><span style="font-size:15px;font-weight:700">סיגריות היום מתוך {{ goal }}</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:12px;font-size:12px;font-weight:700;color:#f5ead8"><span style="font-family:'Secular One';font-family:'Space Grotesk';letter-spacing:.08em">ASHTRACK</span><span>{{ posterDate }}</span></div>
+    </div></sc-if>
+    </div>
+    <div style="display:flex;gap:6px;justify-content:center"><sc-for list="{{ posterStyles }}" as="s" hint-placeholder-count="4"><button onClick="{{ s.pick }}" style="flex:1;min-height:40px;border-radius:999px;border:1px solid rgba(245,234,216,.35);background:{{ s.bg }};color:{{ s.fg }};font-size:12px;font-weight:700;cursor:pointer">{{ s.name }}</button></sc-for></div>
+    <div style="display:flex;gap:8px"><button onClick="{{ sharePoster }}" style="flex:1;min-height:52px;border-radius:999px;border:0;background:#f5ead8;color:#201e1d;font-family:'Secular One';font-size:22px;cursor:pointer">{{ shareLabel }}</button><button onClick="{{ closePoster }}" style="min-height:52px;padding:0 22px;border-radius:999px;border:1px solid rgba(245,234,216,.4);background:transparent;color:#f5ead8;font-size:15px;font-weight:700;cursor:pointer">סגור</button></div>
+  </div></div></sc-if>
+  <sc-if value="{{ celebrate }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;z-index:13;background:oklch(0.22 0.05 140);display:flex;flex-direction:column;padding:70px 24px 26px;box-sizing:border-box;overflow:hidden">
+    <sc-for list="{{ confetti }}" as="p" hint-placeholder-count="20"><div style="position:absolute;top:0;left:{{ p.l }}%;width:{{ p.w }}px;height:{{ p.h }}px;background:{{ p.c }};border-radius:2px;animation:fall {{ p.dur }}s linear {{ p.delay }}s infinite"></div></sc-for>
+    <div style="position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:14px;animation:pop .5s ease-out">
+      <div style="background:#f5ead8;color:#0f0e0d;font-family:'Secular One';font-size:15px;padding:3px 12px">{{ warnTag }}</div>
+      <h1 style="font-size:56px;line-height:1.02">עשית את זה.</h1>
+      <div style="font-family:'Secular One';font-size:22px;line-height:1.35;border:3px solid #f5ead8;background:#0f0e0d;padding:14px 16px">{{ celebLine }}</div>
+      <div style="display:flex;align-items:baseline;gap:10px;margin-top:6px"><span style="font-family:'Secular One';font-size:96px;line-height:1;color:#aebf92">{{ avoided }}</span><span style="font-size:15px;opacity:.8;line-height:1.3">סיגריות שנחסכו<br>עד היום</span></div>
+      <div style="display:flex;gap:8px;width:100%"><div style="flex:1;background:rgba(0,0,0,.35);border-radius:20px;padding:10px 12px"><div style="font-size:12px;opacity:.65">נחסך עכשיו</div><div style="font-family:'Secular One';font-size:22px"><span style="font-size:.62em;opacity:.8;margin-inline-end:.2em">₪</span>{{ cravingSaved }}</div></div><div style="flex:1;background:rgba(0,0,0,.35);border-radius:20px;padding:10px 12px"><div style="font-size:12px;opacity:.65">חזר לחיים (הערכה)</div><div style="font-family:'Secular One';font-size:22px">{{ roastLost }}</div></div></div>
+    </div>
+    <button onClick="{{ closeCelebrate }}" style="position:relative;margin-top:auto;width:100%;min-height:58px;border-radius:999px;border:0;background:#f5ead8;color:#201e1d;font-family:'Secular One';font-size:22px;cursor:pointer">חזרה לבית</button>
+  </div></sc-if>
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset-inline:16px;bottom:86px;z-index:10;background:#f5ead8;color:#201e1d;border-radius:20px;padding:14px 16px;font-weight:700;font-size:15px;line-height:1.4">{{ toast }}</div></sc-if>
+</div>
+
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:900,&quot;height&quot;:900},&quot;appName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;AshTrack&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;מותג&quot;},&quot;demoPanel&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;הדגמה&quot;},&quot;startScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;onboard&quot;,&quot;options&quot;:[&quot;onboard&quot;,&quot;home&quot;,&quot;stats&quot;,&quot;goals&quot;,&quot;windows&quot;,&quot;settings&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;הדגמה&quot;}}">
+class Component extends DCLogic {
+  constructor(p){
+    super(p);
+    const now=Date.now();
+    const logs=[];
+    const st0={posterStyle:0,voice:'aggr',light:false,confirmLast:false,holding:false,setOpen:{},statSec:'over',achOpen:false,achLevel:1,violDay:0,chOn:false,chSel:0,chCustom:'',lastTime:'21:00',lastDeclared:0,lastBreaks:0,sits:['קפה','לחץ','שעמום','אחרי אוכל'],chLog:[],done:false,celebrate:false,wkOn:true,wkDay:5,wkTime:'09:00',saveName:'סוף שבוע בצימר',savePrice:1500,frName:'',frOn:false,frTime:'21:00',customLines:[],newLine:'',posterOpen:false,pushOpen:false,avoided:0,why:['cut'],hard:'בלחץ',succ:'gradual',tipsEnd:0,tipTrig:'לחץ',retro:false,retroMin:30,retroTime:'',trigs:['קפה','לחץ','שעמום','אחרי אוכל','חברתי','נהיגה','הרגל'],showOther:false,otherText:'',newTrig:'',customBrand:'',name:'',nicks:[],newNick:'',screen:(p&&p.startScreen&&p.startScreen!=='onboard')?p.startScreen:'splash',ob:0,type:'pack',brand:'Marlboro',duty:false,price:38,baseline:14,goalDaily:10,goalWeekly:10,goalMonthly:9,goalAuto:true,autoDays:7,start:now,winMode:'both',times:['09:00','11:30','14:00','17:00','20:00','22:30'],gap:90,newTime:'',skew:0,tick:0,sheet:false,roast:null,violations:0,toast:'',tab:'week',packs:2,logs,seen:[],lastBackup:0};
+    this.st0=st0;
+    this.PK=['seen','lastBackup','done','voice','name','nicks','why','hard','succ','sits','type','brand','duty','price','baseline','goalDaily','goalWeekly','goalMonthly','goalAuto','autoDays','start','winMode','times','gap','trigs','packs','logs','wkOn','wkDay','wkTime','saveName','savePrice','frName','frOn','frTime','customLines','avoided','light','chLog','customBrand','tipTrig','violations','lastTime','lastDeclared','lastBreaks','violDay','chOn','chSel','chCustom'];
+    let sv=null;try{sv=JSON.parse(localStorage.getItem('cig-tracker-v1')||'null');}catch(e){}
+    this.state=(sv&&sv.done)?{...st0,...sv,screen:(p&&p.startScreen&&p.startScreen!=='onboard')?p.startScreen:'splash'}:st0;
+  }
+  componentDidMount(){if(this.state.done&&this.state.screen==='splash'){this.splT=setTimeout(()=>this.setState(s=>s.screen==='splash'?{screen:'home'}:null),2200);}
+    this._prev={};this.PK.forEach(k=>{this._prev[k]=this.state[k];});
+    this.markSeen();
+    this.iv=setInterval(()=>{this.setState(s=>(s.tipsEnd&&Date.now()>=s.tipsEnd)?{tick:s.tick+1,tipsEnd:0,celebrate:true,avoided:s.avoided+1}:{tick:s.tick+1});this.markSeen();},1000);
+    this.onHide=()=>{if(document.visibilityState==='hidden')this.persist();else this.markSeen();};
+    document.addEventListener('visibilitychange',this.onHide);addEventListener('pagehide',this.onHide);
+    this.bkT=setTimeout(()=>{const s=this.state;if(s.done&&s.logs.length>=10&&Date.now()-s.lastBackup>7*864e5)this.flash('עברו יותר משבוע מהגיבוי האחרון. כדאי לגבות בהגדרות.');},4000);}
+  componentDidUpdate(){const s=this.state,p=this._prev||(this._prev={});if(this.PK.some(k=>s[k]!==p[k])){this.PK.forEach(k=>{p[k]=s[k];});this.persist();}}
+  markSeen(){if(!this.state.done)return;const k=new Date().toDateString();this.setState(s=>s.seen.includes(k)?null:{seen:[...s.seen.slice(-400),k]});}
+  sanitize(o){
+    if(!o||typeof o!=='object'||Array.isArray(o)||o.done!==true)return null;
+    const d=this.st0,c={};
+    this.PK.forEach(k=>{if(!(k in o))return;const v=o[k],t=d[k];
+      if(Array.isArray(t)){if(Array.isArray(v))c[k]=v;}
+      else if(typeof t==='number'){if(typeof v==='number'&&isFinite(v))c[k]=v;}
+      else if(typeof t==='boolean'){if(typeof v==='boolean')c[k]=v;}
+      else if(typeof t==='string'){if(typeof v==='string')c[k]=v.slice(0,400);}});
+    if(c.logs)c.logs=c.logs.filter(l=>l&&typeof l.t==='number'&&isFinite(l.t)&&l.t>0&&l.t<=Date.now()+864e5).map(l=>({t:l.t,trig:typeof l.trig==='string'?l.trig.slice(0,40):''}));
+    ['sits','trigs','nicks','customLines','times','why','seen'].forEach(k=>{if(c[k])c[k]=c[k].filter(x=>typeof x==='string').slice(0,k==='seen'?400:60).map(x=>x.slice(0,200));});
+    if(c.chLog)c.chLog=c.chLog.filter(x=>typeof x==='number'&&isFinite(x));
+    if(c.voice&&!['aggr','friend','mom','cynic','chap','future'].includes(c.voice))delete c.voice;
+    if(c.winMode&&!['fixed','gap','both'].includes(c.winMode))delete c.winMode;
+    return c;
+  }
+  persist(){const o={};this.PK.forEach(k=>{o[k]=this.state[k];});try{localStorage.setItem('cig-tracker-v1',JSON.stringify(o));}catch(e){}}
+  componentWillUnmount(){clearInterval(this.iv);clearTimeout(this.splT);clearTimeout(this.bkT);document.removeEventListener('visibilitychange',this.onHide);removeEventListener('pagehide',this.onHide);}
+  preset(type,duty){return type==='pack'?(duty?24:38):(duty?46:92);}
+  flash(t){this.setState({toast:t});clearTimeout(this.tt);this.tt=setTimeout(()=>this.setState({toast:''}),3500);}
+  renderVals(){
+    const NONE='אין מצב מסוים';
+    const AL=[['אמרת שזו האחרונה, {name}. זה נמשך בדיוק עד שבא לך עוד.','הצהרת, ומיד שברת. נרשם.','זו הייתה אמורה להיות האחרונה. מה השתנה בחמש דקות?'],['שוב אחרי ״האחרונה״. המילה שלך שווה פחות מהמצית.','זו כבר הסיגריה השנייה אחרי שאמרת ״די״. תחליט מי אתה.','״האחרונה״ היא לא מילה, היא יעד. ולא השגת אותו.'],['שלוש אחרי ״האחרונה״. תוריד את ההצהרות, תתחיל לעשות.','אתה עושה דבר מפואר: מפר הבטחה חדשה כל כמה דקות.','{cigs} היום והשעה {time}. כבר לא מדובר בסיגריה, מדובר באופי.'],['ארבע אחרי ״האחרונה״. אף אחד לא צריך לתעד את זה, חוץ ממך.','אין לי מה להוסיף. אתה כבר יודע.','זה לא יום חריג. זו שיטה.'],['האפליקציה לא תתווכח. היא רק תמשיך לספור.','תמשיך. {spend} ₪ היום, והלילה עוד צעיר.','המילה ״האחרונה״ איבדה משמעות. החזר לה אותה מחר.']];
+    const HM={'בבוקר':'קפה','אחרי אוכל':'אחרי אוכל','בלחץ':'לחץ','בחברה':'חברתי','בנהיגה':'נהיגה','כשמשעמם':'שעמום','אין מצב מסוים':'הרגל'};
+    const TM={'קפה':['תחליף את הקפה לתה או למשקה קר לכמה ימים','קפה במקום אחר, לא במקום הקבוע','מסטיק או קש לעיסה ליד הכוס'],'לחץ':['נשימה 4-4-4: שאיפה 4, החזקה 4, נשיפה 4. חמש פעמים','10 שכיבות סמיכה או דקה של מתיחות','שטוף פנים במים קרים'],'שעמום':['הליכה של 5 דקות בחוץ','טלפון קצר לחבר','משימה קטנה: לסדר מגירה אחת'],'אחרי אוכל':['צחצח שיניים מיד. זה מוריד הרבה מהצורך','קום מהשולחן והתחל משהו','מסטיק מנטה'],'חברתי':['צא עם כוס ביד, לא עם מצית','תגיד לחבר שאתה בגמילה. רובם עוזרים','הישאר בפנים ותאכל משהו'],'נהיגה':['מסטיק או קש לעיסה','פודקאסט שאתה אוהב רק ברכב','הוצא את המצית מהרכב'],'הרגל':['שנה את הסדר: מה שעשית רגע לפני, עשה אחרת','תחזיק משהו ביד: כדור לחץ, עט','חכה 5 דקות לפני']};
+    const TG=['שתה כוס מים קרים לאט','נשימה עמוקה, 4-4-4','10 דקות הליכה','צחצח שיניים'];
+    const S=this.state,P=this.props,D=864e5,H=36e5;
+    const now=Date.now()+S.skew; let tone=S.voice;
+    const sodD=new Date(now); sodD.setHours(0,0,0,0); const sod=sodD.getTime();
+    const today=S.logs.filter(l=>l.t>=sod).sort((a,b)=>a.t-b.t), count=today.length;
+    const pack=S.type==='pack', unitCigs=pack?20:50, perCig=S.price/unitCigs;
+    const unitName=pack?'חבילה':'שקית', unitPl=pack?'חבילות':'שקיות';
+    const goal=Math.max(1,S.goalDaily-(S.goalAuto?Math.floor((now-S.start)/(S.autoDays*D)):0));
+    if(S.voice==='chap'){const hr=new Date(now).getHours(),r=count/goal;const pl=count>=goal?['aggr','mom','cynic','future']:r>=.7?['mom','future','friend']:hr>=21?['mom','cynic','future']:(hr<11&&count<=1)?['friend','future','mom']:['friend','cynic','future','aggr'];tone=pl[(count+hr)%pl.length];}
+    const pad=n=>String(n).padStart(2,'0'), hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes());};
+    const tsOf=s=>{const [h,m]=s.split(':').map(Number);return sod+(h*60+m)*6e4;};
+    const times=[...S.times].sort();
+    const lastAny=S.logs.reduce((m,l)=>l.t>m?l.t:m,0);
+    const fixedOut=S.winMode!=='gap'&&count>=times.length;
+    const fixedT=(S.winMode==='gap'||fixedOut)?0:tsOf(times[count]);
+    const gapT=(S.winMode==='fixed'&&!fixedOut)?0:(lastAny?lastAny+S.gap*6e4:0);
+    const next=Math.max(fixedT,gapT), overGoal=count>=goal, allowed=!overGoal&&now>=next;
+    const fmtCd=ms=>{const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':':'')+pad(m)+':'+pad(s%60);};
+    let timerLabel,timerBig,timerSub,timerColor='#f5ead8',timerSize=32;
+    if(overGoal){timerLabel='היעד להיום נגמר';timerBig='אין עוד';timerSub={aggr:'כל סיגריה מעכשיו היא חריגה',friend:'אל תדליק. תצא להליכה, אני אחכה.',mom:'תשתה מים ותצא לקחת אוויר.',cynic:'אל תתאמץ. החריגה כבר נרשמה.',chap:"אל תתחיל עם הסיפורים. החריגה כבר נרשמה.",future:'עצור עכשיו. אני כאן בשבילך.'}[tone];timerColor='#ff9b86';}
+    else if(next===Infinity){timerLabel='החלונות להיום נגמרו';timerBig='אין עוד';timerSub='הוספת חלון? זה בהגדרות. לא כדאי.';timerColor='#ff9b86';}
+    else if(allowed){timerLabel='הסיגריה הבאה';timerBig='החלון פתוח';timerSub='אפשר גם לחכות עוד קצת';timerColor='#b8ad9c';timerSize=22;}
+    else{timerLabel='הסיגריה הבאה מותרת בעוד';timerBig=fmtCd(next-now);timerSub='בשעה '+hm(next);}
+    const sum=a=>a.reduce((x,y)=>x+y,0);
+    const byKey={};S.logs.forEach(l=>{const k=new Date(l.t).toDateString();byKey[k]=(byKey[k]||0)+1;});
+    const seenSet=new Set(S.seen), h=[0], kn=[true];
+    for(let i=1;i<366;i++){const dd=new Date(sod);dd.setDate(dd.getDate()-i);const k=dd.toDateString();h.push(byKey[k]||0);kn.push(!!(byKey[k]||seenSet.has(k)));}
+    const ks=(a,b)=>h.slice(a,b).filter((v,i)=>kn[a+i]), kc=(a,b)=>ks(a,b).length, allKn=(a,b)=>kc(a,b)===b-a;
+    const spendToday=Math.round(count*perCig);
+    const last29=sum(h.slice(1,30)), spendMonth=Math.round((last29+count)*perCig), spendYear=Math.round((sum(h.slice(1,365))+count)*perCig);
+    const avg7=(sum(h.slice(1,7))+count)/(kc(1,7)+1), avg30=(last29+count)/(kc(1,30)+1);
+    const dsStart=Math.max(0,Math.floor((now-S.start)/864e5));
+    let streak=0; while(streak<364&&kn[streak+1]&&h[streak+1]<=goal)streak++;
+    const fmtDur=m=>m>=1440?(m/1440).toFixed(1)+' ימים':m>=60?(m/60).toFixed(1)+' שעות':Math.round(m)+' דק׳';
+    const LOST=11;
+    const r=count/goal, t=Math.min(1,r/1.2), lvl=r>1?4:r===1?3:r>=.8?2:r>=.5?1:0;
+    const moodLabel=['רגוע (עדיין)','חשדן','עצבני','על הקו','זועם'][lvl];
+    const BANK={
+aggr:{home:[
+['@l השעה {time}. אל תתרגש, יש לך עוד כל היום להרוס את זה.','הריאות שלך שולחות תודה, {name}. הן עדיין לא יודעות מה מחכה להן.','עוד לא הדלקת הרבה היום. אל תהרוס את הרגע היחיד שבו אתה נראה בסדר.','@m בוקר טוב {name}. עוד יום, עוד הזדמנות להתאכזב מעצמך.','@z התחלה נקייה? אל תרגיש גאה, זה רק {time}.'],
+['@l כבר {cigs} ורק {time}. קצב מרשים. לא בכיוון הטוב.','הסיגריה הבאה לא תרגיע אותך, {name}. היא רק תוכיח שהקודמת לא עבדה.','העישון גורם לסרטן ריאות. גם לחוסר מעש, אבל על זה לא כותבים על חבילה.','כל סיגריה היא כסף שהלך ותוספת קטנה למחלה שלך. עד עכשיו {spend} ₪.','תגיד, זה ניסיון להפסיק, או ניסיון להיכשל בצורה מסודרת?'],
+['@l מה יש לך, {name}? עוד רגע מגיע ליעד היומי, והשעה רק {time}.','{remain} להיום. תחלק אותן חכם, אם זה בכלל אפשרי אצלך.','אתה קרוב לקו. הריאות שלך כבר חותמות על ויתור.','עוד אחת ואתה על היעד, ואחריה על הרצפה.','אתה מתקרב לקו, {name}. כמו תמיד, נראה איך אתה עוצר.'],
+['בדיוק על הקו. הסיגריה הבאה היא כבר בחירה, לא תקלה.','הגעת ליעד, {name}. כל מה שאחרי זה זה אתה נגד עצמך.','{count} מתוך {goal}. מכאן אין עוד ״סתם אחת״.','זה היעד שלך. אתה הצבת אותו. תכבד את עצמך פעם אחת.','עצור. לא ״עוד אחת ואז״. עצור.'],
+['חרגת, {name}. התוכנית הייתה פשוטה, ואתה הצלחת לקלקל גם אותה.','@l {cigs} והשעה רק {time}. {spend} ₪ כבר הלכו. מרשים.','היעד היה הצעה אפילו לא מנומסת, נכון?','אתה מבין שאתה משלם כדי להיפגע, נכון?','אין לי מילים. יש לי רק מספרים: {cigs}, {spend} ₪.']],
+over:[['חרגת מהיעד, {name}. זה קורה. פעם אחת.','עברת את היעד. אל תתרץ, אני לא מקשיב.','חריגה ראשונה. ננסה שהיא תישאר האחרונה.'],['שוב. ״פעם אחת״ הייתה שקר שסיפרת לעצמך.','חריגה שנייה היום. את השלישית אני כבר לא אנסה לעצור.','{name}, שוב? מה אמרנו על ״פעם אחת״?'],['זו כבר לא תקלה, {name}. זו שיטה.','שלוש חריגות. אתה מצליח בדבר אחד: להיות עקבי.','כל חריגה עולה כסף. אתה סופר?'],['אתה לא מנסה להפסיק. אתה מנסה לתעד.','ארבע חריגות. זה כבר לא יום רע, זה אופי.','עוד אחת ואני מפסיק לפנות אליך בשם.'],['האפליקציה עוד כאן. השאלה אם אתה.','כבר לא נשאר מה להגיד. יש רק {cigs} שלא תוכל להחזיר.','תמשיך. שמור על הקצב. הכול סתם.']],
+early:[['השעה {time} והחלון הבא רק {nextAt}. כל כך קשה לחכות, {name}?','לפני הזמן. החלונות קיימים כדי שלא תצטרך להחליט בכוח.','אין לך חלון עכשיו. יש לך הרגל.'],['לפני הזמן? שוב? החלון הבא {nextAt}.','אתה יודע שהחלון קיים כדי לעצור אותך, נכון?','רצון זה לא חלון, {name}.'],['הכללים שהצבת לעצמך לא חלים עליך, מסתבר.','אתה לא מפר חלונות, אתה מפר הבטחות.','עוד חלון שהתעלמת ממנו. הבא {nextAt}.']]},
+friend:{home:[
+['@m בוקר טוב {name}. אני מכיר את הבוקר הזה. אני כאן.','@z יום נקי עד עכשיו. הכי קשה זה להתחיל, ואתה כבר בפנים.','תשתה כוס מים, {name}. זה עוזר יותר ממה שנראה.','גם אני התחלתי ככה. יום אחד פחות. ועוד אחד.','שים לב איך זה מרגיש עכשיו. זו נקודת המוצא שלך.'],
+['הצורך יעבור בעוד 5 דקות, {name}. תשתה מים ותחכה.','גם אני חשבתי שקפה בלי סיגריה זה לא קפה. טעיתי.','כבר {cigs}. אין לחץ, אבל שים לב לקצב.','מה גרם לך להדליק עכשיו? כדאי שנדע.','אני זוכר שהיום שלי נראה ככה. זה משתפר, אני נשבע.'],
+['אתה קרוב לקו, {name}. אני לא שופט. תנסה לדחות עוד חצי שעה.','{remain} והיום עוד לא נגמר. בוא נחלק אותן חכם.','מכיר את הרגע הזה: עוד אחת נראית כמו פתרון. היא לא.','עוד 20 דקות בלי, ואתה כבר במקום אחר.','אני איתך, {name}. תנסה לצאת להליכה במקום.'],
+['בדיוק על היעד. תישאר כאן, מהצד שלי זה נראה טוב יותר.','הגעת לקו. עכשיו הכי קל לעצור, {name}.','אתה בדיוק על הגבול שהצבת. כאן עוצרים.','אני יודע כמה קשה. ואני יודע כמה שווה.','זה הרגע שבו עוד אחת נראית הגיונית. היא לא.'],
+['חרגת, {name}. גם אני בהתחלה. מחר שוב, בלי להעניש את עצמך.','לא נורא. רק תדע שהסיגריה הזאת לא עזרה לך.','{cigs} היום. נבדוק מחר מה היה הטריגר, ביחד.','זה לא יום אבוד, {name}. זה יום נתונים.','מחר זה יום חדש. אני כאן.']],
+over:[['חרגת מהיעד. קורה, {name}. מה היה הטריגר?','זה קורה. נרשום מה הרגשת ונמשיך.','חריגה ראשונה. בלי דרמות, בוא נבין מה קרה.'],['שוב. אני לא כועס, רק תשאל מה אתה מנסה להרגיש.','אני מבין. בוא נבדוק מה קרה לפני שהדלקת.','פעם שנייה. עדיף שנדבר על זה, לא נעניש.'],['זה כבר דפוס. הנתונים יגידו לך מתי זה קורה.','שלוש חריגות. כנראה יש טריגר קבוע. בוא נמצא אותו.','אתה לא חלש, {name}. זה הרגל, ויש לו שעה קבועה.'],['אני יודע כמה זה מושך. ואני יודע כמה רע אחר כך. תצטרף אליי.','ארבע. אני בצד שלך. תחשוב מה שונה מחר.','לא נוותר עליך, {name}. נשנה גישה.'],['עדיין כאן. מחר עוד יום, ואני איתך.','זה היה יום קשה. מחר נתחיל מחדש, ביחד.','אל תתבייש. תחזור מחר.']],
+early:[['עוד לא הגיע החלון, {name}. מה קרה עכשיו שגרם לך להדליק?','זה בסדר להרגיש צורך. תכתוב מה הרגשת, זה יעזור לנו.','אני מבין. נחכה רק {nextUntil}, ביחד.'],['שוב לפני הזמן. בוא ננסה לחכות 10 דקות ולבדוק שוב.','אני יודע שזה נדבק. תן לי דקה ונעשה נשימה ביחד.','החלון עדיין סגור. תשתה מים ותחזור אליי.'],['גם אני דחפתי את החלונות. זה לא נגמר רע, תנסה שוב.','אל תוותר על החלונות. הם עושים את העבודה בשבילך.','{name}, עוד קצת סבלנות.']]},
+mom:{home:[
+['עוד לא עישנת הרבה היום, {name}? יופי. תאכל משהו.','מי שמעשן מאבד בממוצע כ-10 שנות חיים. שלא תגיד שלא אמרתי.','{name}, תשתה מים ותצא קצת לאוויר.','לבשת מעיל? כן, זה לא קשור. תלבש.','אתה לא יודע כמה אני גאה כשאתה מחזיק.'],
+['העישון הוא גורם המוות המונע המוביל בעולם. תחשוב על זה.','בעשן סיגריה יש יותר מ-7,000 חומרים כימיים, מאות מהם רעילים.','כבר {cigs}, {name}? אני מתחילה לדאוג.','עישון מגדיל פי 2 עד 4 את הסיכון למחלות לב ולשבץ.','ועוד בטח לא אכלת היום כמו שצריך.'],
+['לא חבל, {name}? כבר עישנת {cigs} היום.','כ-70 מהחומרים בעשן גורמים לסרטן. אני לא ישנה בלילה.','{remain}. תחשוב טוב לפני שאתה מדליק.','העישון מזקין את העור, {name}. אני רק אומרת.','פחמן חד-חמצני נכנס לדם ודוחק החוצה את החמצן. תנשום, {name}.'],
+['הגעת ליעד, {name}. תעצור כאן ותתקשר אליי אחר כך.','גם בכמה סיגריות ביום הסיכון להתקף לב עולה.','בעשן יש פחמן חד-חמצני, אותו גז שיוצא מהאגזוז.','עצור, {name}. בשביל אמא.','כ-80% עד 90% ממקרי המוות מסרטן ריאות קשורים לעישון. עצור.'],
+['חרגת. אני לא כועסת, {name}, אני מאוכזבת. וגם מודאגת.','עישון הוא גורם הסיכון המוביל לסרטן הריאות.','{cigs} היום, {spend} ₪. אפשר היה לקנות בזה משהו יפה.','אני רק רוצה שתחיה. זה הכול.','תשתה משהו ותתקשר אליי, {name}.']],
+over:[['עישנת מעל היעד, {name}. כל סיגריה פוגעת בעורקים שלך.','חרגת. תשתה כוס מים ותנוח.','לא ככה גידלתי אותך. אני צוחקת. אבל תפסיק.'],['שוב? בעשן יש פחמן חד-חמצני, אותו גז שיוצא מהאגזוז.','פעם שנייה היום, {name}. אני מודאגת.','אתה יודע שהעישון מקצר את החיים בכ-10 שנים?'],['עישון מזקין את העור ומקצר את החיים. ואני כבר לא צעירה, {name}.','שלוש פעמים. אני לא רוצה לספור, אבל אני סופרת.','עוד אחת ואני מתקשרת.'],['שיעול, קוצר נשימה, התקף לב. אני לא רוצה להמשיך את הרשימה.','ארבע, {name}. אני מבקשת ממך, תפסיק.','אתה יודע שאפשר למנוע חלק גדול מהנזק אם עוצרים עכשיו?'],['אני אוהבת אותך, {name}. תפסיק. עכשיו.','אני לא אסיר אותך מהלב. אבל תפסיק.','מחר נתחיל מחדש. תבטיח לי.']],
+early:[['עוד לא הגיע הזמן, {name}. תמתין {nextUntil}.','כבר? אני רואה שהחלון עוד סגור.','אתה יודע מה זה עושה לעורקים, {name}? תחכה.'],['שוב לפני הזמן. תאכל משהו ואז נראה.','החלון הבא {nextAt}. עד אז, תשתה מים.','{name}, תקשיב לי. חכה.'],['אמרתי לך לחכות. אני אומרת שוב: חכה.','זה לא הזמן, {name}. זה לא ישתנה.','אם תחכה, אני אכין לך משהו חם.']]},
+cynic:{home:[
+['@z עוד לא הדלקת היום. נחמד. אני לא סופר על זה.','השעה {time}. הריאות מתרגשות. אתה פחות.','@m יום חדש, {name}. עוד הזדמנות לעשות בדיוק מה שעשית אתמול.','הריאות שלך שולחות דרישת שלום. הן לא מצפות לתשובה.','@z עדיין נקי. אני רושם. בעיפרון.'],
+['כבר {cigs}. קצב מרשים לאדם שהבטיח לעצור.','הסיגריה הבאה תרגיע אותך בדיוק כמו הקודמת. כלומר, כמעט.','{count} מתוך {goal}. אין כאן שום דבר מפתיע.','השעה {time} והמונה כבר מתחמם. מי היה מאמין.','אתה עושה את זה בלי שמץ של אשמה. גאה בך, כמעט.'],
+['{name}, עוד כמה כאלה ואתה גומר את היעד לפני ארוחת הצהריים. שיא אישי.','{remain}. אני סומך עליך שתבזבז אותן כמו תמיד.','אתה כמעט בקו. כמה מפתיע שאתה לא עוצר.','היעד קרוב. מה שלא אומר שזה ישנה משהו.','עוד אחת קטנה, ושוב נגיד שזה היה ״יום קשה״.'],
+['בדיוק על היעד. תמיד ידעת איך להגיע לקו, לא תמיד איך לעצור בו.','{count} מתוך {goal}. מכאן כל סיגריה היא החלטה. תנסה לקבל אחת.','מחיאות כפיים, {name}. עכשיו תעצור.','עכשיו זה מעניין: האם זה אתה או ההרגל?','אתה על הקו, {name}. הוא לא נזיפה. הוא בקשה.'],
+['חרגת. כמובן שחרגת.','{cigs} והשעה {time}. {spend} ₪ כבר עלו בעשן. תמשיך, זה רק כסף.','היעד היה קישוט, התברר.','הצלחת: גם יעד וגם תירוץ, ושניהם התפרקו.','אל תיבהל, {name}. אני לא אכעס. אני אתעד.']],
+over:[['חרגת מהיעד. מפתיע? לא ממש.','עברת את היעד. אין צורך בהסברים, יש לי כבר את התיעוד.','פעם ראשונה שחרגת היום. אני מניח שזה עדיין ״יוצא דופן״.'],['שוב? תן לי רגע להתאושש מההפתעה.','זו כבר חריגה שנייה. אני מתחיל לחשוד בדפוס.','{name}, גם בפעם השנייה זו הייתה בחירה.'],['שלוש. זה כבר לא תקלה, זו שיטה.','אני מתחיל לחשוב שהיעד היה בדיחה פנימית.','עוד אחת. תודה על התוכן.'],['ארבע חריגות. אתה יודע שאתה לא חייב להמשיך לתעד, נכון?','אתה עקבי. רק לא בכיוון שהתכוונת.','כל חריגה כאן היא החלטה. תחשוב על זה.'],['האפליקציה עדיין כאן. השאלה אם גם אתה.','אין לי יותר מה להגיד. יש לך את כל הנתונים.','תמשיך. אני כאן עם הפופקורן.']],
+early:[['השעה {time}, והחלון הבא רק {nextAt}. חכה, זה אפילו בחינם.','אין חלון עכשיו. יש רק רצון, והוא יעבור.','לפני הזמן. כמה מפתיע. החלון הבא יהיה {nextAt}.'],['שוב לפני הזמן. החלונות לא קיימים בשביל הנוי.','{name}, חלון הוא לא המלצה.','נראה שהחלון הוא מושג שאתה לא מכיר.'],['הזמן הוא רעיון. אתה יודע, כמו יעדים.','חלון? איזה חלון? אה, זה שהגדרת בעצמך.','אפילו אני התעייפתי מלהיות מופתע.']]},
+future:{home:[
+['@m אני מבקש רק דבר אחד: שנשמור על הבוקר הזה.','מהעתיד אני יכול להגיד לך: הימים הנקיים הם הימים שאני זוכר.','בעוד 10 שנים אני עדיין זוכר את הימים שהחלטת לא להדליק.','היום עדיין לא הוכרע, {name}. אתה זה שמחליט.','מדרגות בלי התנשפות. זה מה שמחכה לי אם תמשיך ככה.'],
+['כבר {cigs}. אני מרגיש את זה פה, בעוד 10 שנים.','כל סיגריה נרשמת אצלי. לא כעונש, כנתון.','שמעתי שקפה בלי סיגריה טעים יותר. אני זוכר.','תן לי רק עוד כמה סיגריות פחות. אני אסתדר עם השאר.','{name}, אני בעתיד שלך. תשאיר לי ריאות לעבוד איתן.'],
+['אתה קרוב לקו, {name}. אני בעתיד מחכה שתעצור כאן.','עוד {left} ויום אחד אני נושם יותר חזק. אל תבזבז אותן.','כל אחת מהסיגריות האלה אני מרגיש בבוקר. תחשוב עליי.','עוד רגע, {name}. אני מבקש ממך לדחות בחצי שעה.','זה הרגע לבחור: אני בריא או אני מתנשף?'],
+['הגעת ליעד. תעצור כאן, אני מבקש.','{count} מתוך {goal}. מי שמסיים כאן מטפס בעוד 10 שנים בלי להתנשף.','אני זוכר את היום הזה. זה היום שבו עצרת, או לא.','ככה אני נראה כשאתה עוצר בזמן. תחזיק.','תן לי את היום הזה, {name}. אני אחזיר לך אותו בשנים.'],
+['חרגת. אני עדיין כאן, אבל פחות. {name}, אל תוותר עליי.','{cigs} היום. כל אחת קורעת לי עוד חתיכה מהעתיד.','אני לא כועס, אני מודאג. זה אתה בעוד 10 שנים.','עצור עכשיו, ואני עדיין יכול לנשום.','אתה כבר יודע מה אני מבקש. רק תקשיב.']],
+over:[['חרגת, {name}. אני מרגיש את זה בעוד 10 שנים. תעצור כאן.','פעם אחת היא טעות. אל תהפוך אותה לתבנית.','אני מבקש רק שתעצור עכשיו.'],['שוב. אני מתחיל להרגיש את זה, אתה לא?','בעוד 10 שנים אני עדיין מתעצבן על ההחלטה הזאת.','אתה זה שמחליט איך אני אראה. שוב.'],['שלוש חריגות. אני מתחיל לחשוש מהעתיד הזה.','עוד אחת, ואני כבר שומע את השיעול מכאן.','זה לא סיפור על רצון. זה סיפור על הרגל. תשבור אותו.'],['ארבע. אני מבקש ממך, {name}, אל תוותר עליי.','אני עדיין מצליח לשמוע אותך. תקשיב לי רגע.','עוד קצת ואני מפסיק להיות אופציה.'],['אני עדיין כאן. אתה יכול לשנות הכול מהרגע הזה.','כל יום הוא עוד הזדמנות. הנה אחת.','אני מחכה לך בצד השני של ההחלטה הזאת.']],
+early:[['השעה {time}. חכה {nextUntil}. אני מבקש.','אין חלון עכשיו. עשרים דקות ולבדוק שוב.','זה רק רצון. הוא עובר. שתה מים.'],['שוב לפני הזמן, {name}. שים לב מה הרגש מאחורי זה.','אני נושם כשאתה מחכה. תחכה {nextUntil}.','כל דקה שאתה מחכה היא נשימה אחת בעתיד שלי.'],['אל תפקיר את החלונות, {name}. הם בשבילי.','עוד חצי שעה ואתה מרוויח את זה.','אני מבקש רק קצת סבלנות.']]}};
+    const MORE={home:{
+aggr:[['@m כבר התעוררת? יופי. עכשיו תמצא סיבה לא להדליק.','@z הסיגריה הראשונה היא הכי קשה. היא גם הכי מיותרת.'],['{count} מתוך {goal}. המונה לא משקר, בניגוד אליך.','אתה מחליט הרבה בשביל מי שאומר שאין לו שליטה.'],['מתקרבים לקו, {name}. הפעם אולי תעצור לפניו.','{remain}. לא חייבים לנצל הכול, אתה יודע.'],['הגעת לקו. עכשיו תראה אם יש לך אופי.','יעד זה לא רמז. עצור.'],['{cigs} היום. מחר תגיד שזה היה יום חריג. נראה.','אתה יודע מה חורג? ההוצאה. {spend} ₪ היום.']],
+friend:[['אני כאן אם תצטרך. אפילו בשלוש בלילה.','הצעד הראשון של היום: כוס מים. אחרי זה נראה.'],['שים לב כמה סיגריות היו היום אוטומטיות. זה מידע טוב.','אני יודע שזה לא קל. אבל אתה כבר בדרך, {name}.'],['בוא נעשה ככה: עוד 15 דקות, ואז נחליט.','{remain}. בוא נחכה עם הבאה.'],['אתה פה, על הקו. זה רגע לגאווה, לא לעוד אחת.','כל מי שהפסיק עבר את הרגע הזה. אתה יכול גם.'],['אל תיתן ליום אחד להגדיר אותך. מחר מתחילים מחדש.','גם יום כזה מלמד משהו. מה היה הטריגר?']],
+mom:[['יש משהו חם בבית. תאכל.','אני אוהבת כשאתה מקשיב לגוף שלך.'],['בעשן סיגריה יש כ-70 חומרים מסרטנים. תחשוב על זה.','כל סיגריה מכווצת לך מעט את העורקים.'],['{name}, אני לא רוצה לדבר על זה שוב. תעצור כאן.','עוד אחת? אתה בטוח? תשתה קודם כוס מים.'],['הגעת ליעד, {name}. אני גאה. עכשיו תפסיק.','סיגריה נוספת לא תפתור כלום, רק תוסיף נזק.'],['חרגת, {name}. אני לא אוהבת לראות את זה.','תחשוב על הנכדים. כן, גם אם אין עדיין.']],
+cynic:[['@m@z בוקר. עוד לא נרשמה שום אכזבה. נמתין.','@m יום חדש. אותו אתה. בוא נראה מי ינצח.'],['מרשים איך אתה מצליח להיות עקבי.','כבר {count}. אל תתרגש, זה רק מספר.'],['עוד אחת ואתה גיבור יעד. לא במובן החיובי.','{remain}. אפשר לדלג על חלק. מי אני שאגיד.'],['על הקו. בדיוק איפה שאתה אוהב, בין ההחלטה להתחרטות.','יעד: הושג. שיפוט: מחכה.'],['אני לא כועס. אני רק רושם את זה בכל מקום.','חריגה. שוב. קוראים לזה עקביות.']],
+future:[['@m הבוקר הזה הוא ההשקעה הכי טובה שלך.','@m אני מקווה שתשמור על הבוקר הזה.'],['כל אחת נראית זניחה. אצלי, בעוד 10 שנים, הן מצטברות.','אני מבין למה אתה מדליק. אני גם מבין למה עדיף שלא.'],['תחשוב עליי רגע, {name}. אני זה שנושם אחריך.','אתה עוד על הקו. תעצור כאן ואני אחזיר לך טובה.'],['מה שתעשה עכשיו קובע איך אני נראה.','אל תהפוך את היעד להמלצה, {name}.'],['אני זוכר את היום הזה, והוא לא היה טוב.','עדיין לא מאוחר. עצור, ואני אסתדר.']]},
+over:{aggr:['חרגת. נרשם בכתב אדום.','שוב, {name}? לפחות אתה עקבי.','כל חריגה היא מחשבה שאתה לא רוצה לחשוב.','@l זה כבר יום רע. ויש עוד שעות.','האפליקציה לא פוסקת. היא רק סופרת.'],
+friend:['חרגת? אני לא שופט. מה הרגשת לפני?','בוא נעצור רגע. מה אתה צריך עכשיו?','אני יודע שזה כבד. מה אפשר לעשות אחרת בפעם הבאה?','אל תעניש את עצמך. תלמד.','מחר אני כאן. אתה גם.'],
+mom:['לא ככה סיכמנו, {name}.','שוב? אתה יודע כמה אני דואגת?','כל סיגריה נוספת היא עוד עומס על הלב.','אני לא מאשימה. אני רק רוצה שתהיה בריא.','מחר מתחילים מחדש. ביחד.'],
+cynic:['מפתיע? לא. ממש לא.','שוב. אני כבר לא מופתע. אפילו לא מתאמץ.','מישהו כאן אוהב מספרים אדומים.','ארבע. היעד היה בהמלצה.','אין יותר מילים. יש נתונים.'],
+future:['זו הנשימה שלי שאתה לוקח, {name}.','אני עדיין כאן. עוד.','עצור עכשיו. תן לי עוד סיכוי.','אני רק רוצה לטפס מדרגות בלי להתנשף.','אתה יכול להחליט אחרת. עכשיו.']},
+early:{aggr:['החלון הבא {nextAt}. כל השאר זה סתם רצון.','אין חלון. יש תירוץ.','שוב מתעלם מהכללים שלך. איזה מפתיע.'],
+friend:['עוד רגע, {name}. החלון הבא {nextAt}.','בוא נחכה עשר דקות, ואז נראה איפה אתה.','אני איתך. תנשום ותחכה.'],
+mom:['עוד לא הזמן, {name}. חכה.','תשתה מים, ואחר כך נראה.','אני מבקשת, {name}. חכה.'],
+cynic:['לפני הזמן. מי היה מאמין.','החלון סגור. הרצון פתוח.','אתה בטוח שזה היה הרעיון?'],
+future:['חכה {nextAt}. אני מבקש.','עוד כמה דקות ואתה תודה לעצמך.','כל דקה שאתה מחכה, אני נושם טוב יותר.']}};
+    Object.keys(BANK).forEach(v=>{(MORE.home[v]||[]).forEach((a,i)=>BANK[v].home[i].push(...a));(MORE.over[v]||[]).forEach((t,i)=>BANK[v].over[i].push(t));(MORE.early[v]||[]).forEach((t,i)=>BANK[v].early[i].push(t));});
+    const ysT=sod-864e5, yLogs=S.logs.filter(l=>l.t>=ysT&&l.t<sod);
+    let YH={s:hm(now),hit:false},yBest=1e12;yLogs.forEach(l=>{const d=Math.abs(l.t+864e5-now);if(d<yBest){yBest=d;YH={s:hm(l.t),hit:d<36e5};}});
+    const yUntil=yLogs.filter(l=>l.t+864e5<=now).length, yd=h[1];
+    const hrN=new Date(now).getHours()+new Date(now).getMinutes()/60;
+    const okTag={z:count===0,m:hrN<12,e:hrN>=17,l:hrN<21,u:count<yUntil,o:count>yUntil,g:count<goal};
+    const tf=arr=>arr.filter(t=>{const m=t.match(/^((?:@\w)+) /);return !m||m[1].match(/@\w/g).every(x=>okTag[x[1]]);});
+    const nicks=[S.name||{aggr:'חבר',friend:'אחי',mom:'מתוק',cynic:'גיבור',chap:"אחי",future:'חבר'}[tone],...S.nicks].filter(Boolean);
+    const cigsStr=n=>n===0?'אפס סיגריות':n===1?'סיגריה אחת':n+' סיגריות';
+    const nextStr=isFinite(next)?hm(next):'מחר';
+    const fmt=(str,seed)=>str.replace(/^(?:@\w)+ /,'').replace(/\{(\w+)\}/g,(m,k)=>{const v={name:nicks[seed%nicks.length],count,goal,time:hm(now),left:cigsStr(Math.max(0,goal-count)),cigs:cigsStr(count),spend:spendToday,nextAt:isFinite(next)?'ב-'+hm(next):'מחר',nextUntil:isFinite(next)?'עד '+hm(next):'עד מחר',remain:Math.max(0,goal-count)===0?'לא נשארו לך סיגריות':Math.max(0,goal-count)===1?'נשארה לך סיגריה אחת':'נשארו לך '+Math.max(0,goal-count)+' סיגריות',mo:spendMonth,yr:spendYear,yh:YH.s,yd:yd,yu:yUntil}[k];return v===undefined?m:v;});
+    const L=BANK[tone].home, harsh=tone==='aggr'||tone==='cynic'||tone==='chap';
+    const EX={money:[['{mo} ₪ בחודש האחרון. זו לא סיגריה, זו הוראת קבע לריאות.','{yr} ₪ בשנה. אפשר היה לטוס, ואתה בוחר לעשן.'],['{mo} ₪ בחודש האחרון. מה היית עושה עם הכסף הזה, {name}?','{yr} ₪ בשנה. נחסוך אותם ביחד.']],quit:[['אמרת שאתה רוצה להפסיק. הסיגריה הזאת אומרת אחרת.','להפסיק זה לא כשמתחשק. זה כשלא מתחשק.'],['אמרת שאתה רוצה להפסיק, {name}. אני זוכר. אני איתך.','כל סיגריה פחות מקרבת אותך להפסקה מלאה.']],cut:[['רצית להפחית. {count} מתוך {goal}. תעשה את החשבון.','הפחתה זה לא סיסמה. זה מספר, והוא {goal}.'],['הפחתה זה מסע. כל סיגריה פחות היא ניצחון קטן.','@g אתה בדרך, {name}. {count} מתוך {goal}.']],control:[['רצית שליטה. שליטה לא נראית ככה.','החלונות נקבעו כדי לשלוט. תכבד אותם.'],['@g שליטה נבנית בחלונות. {remain}.','כל סיגריה במועד היא שליטה, {name}.']],guilt:[['ביקשת שיכאב. הנה: {spend} ₪ היום, {cigs}.','רצית אשמה? קח. {cigs} והיום עוד לא נגמר.'],['אמרת שאתה צריך קצת אשמה. הנה קצת: {cigs} היום.','ביקשת שיעקצו אותך קצת, נכון, {name}?']]};
+    const extraLines=[].concat(...S.why.map(k=>EX[k][harsh?0:1])).concat(S.customLines);
+    const HQ={aggr:['אתמול בסביבות {yh} הדלקת, כמו תמיד. היום אפשר אחרת, אם בא לך.','אותה שעה כמו אתמול ({yh}). הרגל, לא רצון.','@u אתמול עד עכשיו עישנת {yu}, היום {count}. תראה, זה אפשרי.','@o אתמול עד עכשיו {yu}, היום כבר {count}. הפער לא לטובתך.'],friend:['אתמול בסביבות {yh} היה לך רגע קשה. היום נתכונן אליו, ביחד.','שמתי לב שבשעה הזו אתמול הדלקת. נעשה היום משהו אחר?','@u אתמול עד עכשיו {yu}, היום {count}. אתה בכיוון, {name}.','@o אתמול עד עכשיו {yu}, היום {count}. זה בסדר, נראה מה השתנה.'],mom:['אתמול בשעה הזו, {name}, שוב הדלקת. היום תשתה מים במקום.','אתמול עישנת {yd}. בוא נשבור את זה היום.','@u פחות מאתמול, {name}: {count} מול {yu} עד עכשיו. אני גאה.','@o יותר מאתמול, {name}: {count} מול {yu} עד עכשיו. אני מודאגת.'],cynic:['אתמול בסביבות {yh} הדלקת. אני לא אומר שהיום יהיה אחרת. אני רק זוכר.','אותה שעה, אותה סיגריה. שוב.','@u אתמול {yu}, היום {count}. כמעט נראה כמו התקדמות.','@o אתמול {yu}, היום {count}. מישהו מתקדם. לא לכיוון שציפית.'],chap:["אתמול בסביבות {yh} הדלקת. תקשיב, היום יש לך הזדמנות לבדיחה אחרת.","אותה שעה כמו אתמול ({yh}). זה כבר לא הרגל, זה פגישה קבועה.","@u אתמול עד עכשיו {yu}, היום {count}. ככה זה נראה כשאנשים מנסים באמת.","@o אתמול עד עכשיו {yu}, היום כבר {count}. תסביר לי איפה זה הולך."],future:['אתמול בשעה הזו הדלקת. תן לי היום סיבה אחרת.','אני זוכר שאתמול ב-{yh} היה קשה. היום אני מבקש ממך משהו שונה.','@u אתמול עד עכשיו {yu}, היום {count}. תמשיך כך, אני מרגיש את זה.','@o אתמול עד עכשיו {yu}, היום {count}. אני מבקש שתעצור.']};
+    const histPool=tf(HQ[tone].filter(t=>(kn[1]||!/\{y[hud]\}/.test(t))&&(YH.hit||!t.includes('{yh}'))));
+    const pool=tf((lvl>=1?L[lvl].concat(extraLines):L[lvl]).concat(histPool)), warnLine=fmt(pool[(count+lvl+Math.floor(now/36e5))%pool.length],count+lvl);
+    const bg=`oklch(${.2+.02*t} ${.01+.075*t} ${60-33*t})`, accent=`oklch(${.66-.05*t} ${.14+.08*t} ${55-28*t})`, accentText=`oklch(${.78-.02*t} ${.12+.1*t} ${55-28*t})`;
+    const slotsN=Math.max(goal,count), slots=Array.from({length:slotsN},(_,i)=>i>=count?{bb:'#f5ead8',eb:'transparent',an:'none'}:i>=goal?{bb:'oklch(.55 .2 27)',eb:'#ff7a5c',an:'none'}:{bb:'#5b564c',eb:i===count-1?'#c67139':'#7a3b1c',an:i===count-1?'glow 1.6s ease-in-out infinite':'none'});
+    const smokeLabel='הדלקתי סיגריה';
+    const trigs=S.trigs;
+    const hrNow=new Date(now).getHours()+new Date(now).getMinutes()/60;
+    const TH={'קפה':[[7,11]],'אחרי אוכל':[[13,15],[19,21.5]],'לחץ':[[14,18]],'שעמום':[[15,17.5],[22,24]],'חברתי':[[19,24]],'נהיגה':[[7,9],[17,19]]};
+    const tScore=n=>{let v=.3;(TH[n]||[]).forEach(([a,b])=>{if(hrNow>=a&&hrNow<=b)v+=2;else if(Math.abs(hrNow-a)<1||Math.abs(hrNow-b)<1)v+=.8;});if(n==='הרגל')v=1;S.logs.forEach(l=>{if(l.trig===n){const lh=new Date(l.t).getHours()+new Date(l.t).getMinutes()/60;if(Math.abs(lh-hrNow)<1.2)v+=.7;}});return v;};
+    const trigChips=[...trigs].sort((a,b)=>tScore(b)-tScore(a)).map((n,i)=>({name:n,hint:i===0?'הכי נפוץ עכשיו':'',bd:i===0?'#c67139':'rgba(245,234,216,.25)',pick:()=>this.smoke(n,{count,goal,allowed,perCig,overGoal,afterLast:S.lastDeclared===sod})}));
+    const sc=S.screen, tc=k=>sc===k?accentText:'rgba(245,234,216,.6)', go=k=>()=>this.setState({screen:k});
+    const BP=pack?{'Marlboro':38,'Camel':36,'Winston':34,'Next':33}:{'באלישאג':92,'Mac Baren':92,'Manitou':75,'RAW':80};
+    const brands=pack?['Marlboro','Winston','Camel','Next','Time','Kent','Parliament','L&M','Nobles','Pall Mall','Lucky Strike','Vogue','Dunhill','Rothmans','Davidoff','אחר']:['באלישאג','Mac Baren','Manitou','RAW','Golden Virginia','Drum','Samson','Camel','Marlboro','Winston','Amber Leaf','אחר'];
+    const brandChips=brands.map(n=>{const on=S.brand===n;return {name:n,pick:()=>this.setState(st=>({brand:n,price:(!st.duty&&BP[n])||st.price})),bd:on?'#c67139':'rgba(245,234,216,.25)',bg:on?'#c67139':'transparent',fg:on?'#201e1d':'#f5ead8'};});
+    const setType=ty=>()=>this.setState(s=>({type:ty,brand:ty==='pack'?'Marlboro':'באלישאג',price:this.preset(ty,s.duty)}));
+    const setDuty=d=>()=>this.setState(s=>({duty:d,price:this.preset(s.type,d)}));
+    const seg=(on)=>({bg:on?'#c67139':'transparent',fg:on?'#201e1d':'#f5ead8'});
+    const stepP=d=>()=>this.setState(s=>({price:Math.max(1,s.price+d)}));
+    // stats
+    const tabsDef=[['day','יום'],['week','שבוע'],['month','חודש'],['year','שנה']];
+    const tabs=tabsDef.map(([k,n])=>({name:n,pick:()=>this.setState({tab:k}),bg:S.tab===k?'#c67139':'transparent',fg:S.tab===k?'#201e1d':'#f5ead8'}));
+    const dayN=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+    let vals=[],labels=[],showGoalLine=true,total,tile2,gapPx=4;
+    if(S.tab==='day'){for(let k=0;k<24;k++){vals.push(today.filter(l=>new Date(l.t).getHours()===k).length);labels.push(k%6===0?pad(k):'');}showGoalLine=false;total=count;tile2=['יעד היום',goal];gapPx=3;}
+    else if(S.tab==='week'){vals=[...h.slice(1,7).reverse(),count];labels=vals.map((_,i)=>dayN[new Date(sod-(6-i)*D).getDay()]);total=sum(vals);tile2=['ממוצע ליום',(total/(kc(1,7)+1)).toFixed(1)];gapPx=8;}
+    else if(S.tab==='month'){vals=[...h.slice(1,30).reverse(),count];labels=vals.map((_,i)=>(i%5===4||i===0)?String(new Date(sod-(29-i)*D).getDate()):'');total=sum(vals);tile2=['ממוצע ליום',(total/(kc(1,30)+1)).toFixed(1)];gapPx=2;}
+    else{for(let j=11;j>=0;j--){const sl=h.slice(j*30+1,j*30+31);{const nk=kc(j*30+1,j*30+31);vals.push(nk?+(sum(sl)/nk).toFixed(1):0);}labels.push(new Date(sod-j*30*D).toLocaleDateString('he-IL',{month:'narrow'}));}total=sum(h.slice(1,366))+count;tile2=['ממוצע ליום',(total/(kc(1,366)+1)).toFixed(1)];gapPx=5;}
+    const gl=S.tab==='week'?S.goalWeekly:(S.tab==='month'||S.tab==='year')?S.goalMonthly:goal;const mx=Math.max(...vals,S.tab==='day'?1:gl)*1.15;
+    const bars=vals.map((v,i)=>({h:Math.max(0,v/mx*100),label:labels[i],bg:S.tab!=='day'&&v>gl?'oklch(.58 .22 27)':'#c67139'}));
+    const tiles=[{k:'סה״כ סיגריות',v:total},{k:tile2[0],v:tile2[1]},{k:'עלות התקופה',v:Math.round(total*perCig)+' ₪'}];
+    const cmpSpend=Math.round(total*perCig);
+    const CI=[['בתי קפה עם מאפה',35],['כרטיסי קולנוע',50],['ארוחות במסעדה',120],['חודשי חדר כושר',250],['זוגות נעלי ריצה',500],['טיסות לאתונה',900],['סופי שבוע בצימר',1500]];
+    const cmpRows=CI.map(([label,p])=>({n:Math.floor(cmpSpend/p),label,price:p+' ₪'})).filter(r=>r.n>0).slice(-5).reverse();
+    const cmpNote=cmpRows.length?'וזה רק הכסף. הריאות לא נכללות.':'עוד קצת עישון ותגיע לכוס קפה אחת.';
+    const hl=S.logs.filter(l=>l.t>=sod-89*D);
+    let hv=[],mxH=0,pk=[0,12];
+    for(let d=0;d<7;d++)hv.push(new Array(24).fill(0));
+    hl.forEach(l=>{const dt=new Date(l.t);hv[dt.getDay()][dt.getHours()]++;});
+    hv.forEach((row,d)=>row.forEach((v,hr)=>{if(v>mxH){mxH=v;pk=[d,hr];}}));
+    const mxHs=Math.max(1,mxH);
+    const heat=hv.map((row,d)=>({day:dayN[d],cells:row.map(v=>({bg:`rgba(198,113,57,${(.07+.93*(v/mxHs)**1.4).toFixed(2)})`}))}));
+    const pStart=S.tab==='day'?sod:S.tab==='week'?sod-6*D:S.tab==='month'?sod-29*D:sod-364*D;
+    const pl=S.logs.filter(l=>l.t>=pStart), tal={};
+    pl.forEach(l=>{if(l.trig)tal[l.trig]=(tal[l.trig]||0)+1;});
+    const tEnt=Object.entries(tal).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]), tSum=sum(tEnt.map(e=>e[1]))||1, tMax=tEnt.length?tEnt[0][1]:1;
+    const trigRows=tEnt.length?tEnt.map(([name,n])=>({name,n,w:(n/tMax*100).toFixed(0),pct:Math.round(n/tSum*100)})):[{name:'עוד אין נתונים',n:0,w:'0',pct:0}];
+    const partOf=hr=>hr>=5&&hr<11?0:hr>=11&&hr<15?1:hr>=15&&hr<18?2:hr>=18&&hr<23?3:4;
+    const pn=[0,0,0,0,0]; pl.forEach(l=>{pn[partOf(new Date(l.t).getHours())]++;});
+    const pNames=['בוקר','צהריים','אחה״צ','ערב','לילה'], pSum=sum(pn)||1, pMax=Math.max(...pn,1);
+    const partRows=pn.map((n,k)=>({name:pNames[k],n,w:(n/pMax*100).toFixed(0),pct:Math.round(n/pSum*100)}));
+    const lastT=S.logs.length?lastAny:S.start, hrsSince=Math.max(0,(now-lastT)/H);
+    const fmtSince=hrsSince<1?Math.round(hrsSince*60)+' דקות':hrsSince<48?Math.floor(hrsSince)+' שעות':(hrsSince/24).toFixed(1)+' ימים';
+    const fdef=[[1/3,'אחרי 20 דקות','הדופק ולחץ הדם חוזרים לרמה רגילה'],[8,'אחרי 8 שעות','רמת הפחמן החד-חמצני בדם יורדת לנורמלית'],[24,'אחרי 24 שעות','הסיכון להתקף לב מתחיל לרדת'],[48,'אחרי 48 שעות','חוש הטעם והריח מתחילים להשתפר'],[72,'אחרי 72 שעות','הנשימה נעשית קלה יותר'],[336,'אחרי 2 עד 12 שבועות','זרימת הדם ותפקוד הריאות משתפרים']];
+    const facts=fdef.map(([hh,when,what])=>{const done=hrsSince>=hh;return {when,what,bd:done?'#aebf92':'rgba(245,234,216,.3)',bg:done?'#aebf92':'transparent',op:done?1:.7,pct:Math.min(100,hrsSince/hh*100).toFixed(0)};});
+    // goals
+    const pctc=(c,g)=>Math.min(100,c/g*100).toFixed(0);
+    const stt=(c,g)=>c>g?['חורג','oklch(.7 .2 27)']:c>=g*.85?['על הקצה','#f6a06b']:['בתוך היעד','#aebf92'];
+    const mpk=Math.ceil(S.goalMonthly*30/unitCigs);
+    const adj=(k,d,min,max)=>()=>this.setState(s=>({[k]:Math.max(min,Math.min(max,s[k]+d))}));
+    const gr=(title,sub,val,curTxt,c,g,k)=>{const [state,bar]=stt(c,g);return {title,sub,val,cur:curTxt,pct:pctc(c,g),state,bar,dec:adj(k,-1,1,40),inc:adj(k,1,1,40)};};
+    const goalRows=[gr('יעד יומי','סיגריות ביום',S.goalDaily,'היום: '+count+' מתוך '+goal,count,goal,'goalDaily'),gr('יעד שבועי','ממוצע יומי לשבוע',S.goalWeekly,'7 ימים אחרונים: '+avg7.toFixed(1)+' ליום',avg7,S.goalWeekly,'goalWeekly'),gr('יעד חודשי','ממוצע יומי · כ-'+mpk+' '+unitPl+' בחודש',S.goalMonthly,'30 ימים אחרונים: '+avg30.toFixed(1)+' ליום',avg30,S.goalMonthly,'goalMonthly')];
+    // windows
+    const modes=[['fixed','שעות קבועות'],['gap','מרווח'],['both','שניהם']];
+    const winModes=modes.map(([k,n])=>({name:n,pick:()=>this.setState({winMode:k}),bg:S.winMode===k?'#c67139':'transparent',fg:S.winMode===k?'#201e1d':'#f5ead8'}));
+    const mins=s=>{const [a,b]=s.split(':').map(Number);return a*60+b;};
+    const strip=S.winMode==='gap'?[]:times.map((tm,i)=>({r:(mins(tm)/1440*100).toFixed(2),bg:i<count?'rgba(245,234,216,.3)':'#c67139'}));
+    const nd=new Date(now), nowPct=((nd.getHours()*60+nd.getMinutes())/1440*100).toFixed(2);
+    const timeChips=times.map((tm,i)=>{const done=i<count;return {t:tm,n:i+1,rm:()=>this.setState(s=>({times:s.times.filter(x=>x!==tm)})),bd:done?'rgba(245,234,216,.2)':'#c67139',bg:done?'transparent':'rgba(198,113,57,.16)',fg:done?'rgba(245,234,216,.5)':'#f5ead8'};});
+    // roast
+    const R=S.roast||{level:1,over:true,cost:0,kind:'over',trig:''};
+    const RT=BANK[tone].over, RE=BANK[tone].early;
+    const RTI={aggr:['חרגת מהיעד','מוקדם מדי'],friend:['חרגת מהיעד, אחי','מוקדם מדי, אחי'],mom:['שוב עישנת?','לפני הזמן?'],cynic:['שוב? מפתיע.','כבר? ממש מהר.'],chap:["חרגת, אחי. נו.","לפני הזמן? ברצינות?"],future:['זה אני, מהעתיד','אני עדיין מחכה']}[tone];
+    const RB={aggr:['קיבלתי','אין לי תירוץ','בסדר. אני עדיין כאן.'],friend:['קיבלתי','מחר חוזר לדרך','אני מקשיב'],mom:['טוב אמא','טוב אמא, באמת','אני מבטיח'],cynic:['קיבלתי','איזו הפתעה','כן, כן'],chap:["קיבלתי","נו, טוב","אני שומע, אני שומע"],future:['אני שומע אותך','אני מקשיב לעצמי','נשבע לך']}[tone];
+    const TAG={aggr:'אזהרה',friend:'החבר אומר',mom:'אמא אומרת',cynic:'הציני מעיר',chap:"שאפל על הבמה",future:'אתה בעוד 10 שנים'}[tone];
+    const VS=[['aggr','אגרסיבי','מילים קשות מובילות לתוצאות. בלי רחמים.','חרגת. התוכנית הייתה פשוטה, ואתה קלקלת גם אותה.'],['friend','החבר שהפסיק','מבין מה אתה עובר, בלי שיפוט, ורוצה שתצטרף אליו.','הצורך יעבור בעוד 5 דקות. תשתה מים ותחכה.'],['mom','אמא','עישון זה לא טוב. ועוד עובדה למה, בכל פעם.','בעשן סיגריה יש יותר מ-7,000 חומרים כימיים.'],['cynic','הציני','סרקזם יבש. בלי להרים קול.','עוד אחת? מפתיע. כמו כולם, גם אני כבר לא מופתע.'],['future','אתה בעוד 10 שנים','הקול שלך מהעתיד. נושם או לא, תלוי בך.','אני זה שמטפס במדרגות בלי להתנשף. אל תהרוס לי את זה.'],['chap','כל הסביבה שלך נרתמת','כל פעם מישהו אחר מדבר אליך, לפי השעה וכמה עישנת: חבר, אמא, אתה מהעתיד, ציני או אגרסיבי.','היום זה אמא. מחר זה אתה מהעתיד. מי יודע.']];
+    const voices=VS.map(([k,name,desc,sample])=>({isVA:k==='aggr',isVF:k==='friend',isVM:k==='mom',isVC:k==='cynic',isVU:k==='future',isVH:k==='chap',name,desc,sample,bd:S.voice===k?'#c67139':'transparent',pick:()=>this.setState({voice:k})}));
+    const rArr=(R.kind==='ok'||R.kind==='last')?[]:tf((R.over?RT[Math.min(R.level,5)-1]:RE[Math.min(R.level,3)-1]).concat(S.customLines)), roastLine=R.kind==='ok'?warnLine:R.kind==='last'?fmt(AL[Math.min(R.level,5)-1][(R.level+count)%3],R.level+count):fmt(rArr[(R.level+count)%rArr.length],R.level+count);
+    const heatPeak=hl.length?'יום '+dayN[pk[0]]+' בשעה '+pad(pk[1])+':00':'עוד אין מספיק נתונים';
+    const kCur=kc(1,8), kPrev=kc(8,15), wkEnough=kCur>=4&&kPrev>=4;
+    const aCur=kCur?sum(h.slice(1,8))/kCur:0, aPrev=kPrev?sum(h.slice(8,15))/kPrev:0;
+    const dAvg=aPrev-aCur, up=dAvg>=0, wkMon=Math.abs(Math.round(dAvg*7*perCig));
+    const wkFm=str=>str.replace(/\{(\w+)\}/g,(m,k)=>{const v={d:Math.abs(dAvg).toFixed(1),money:wkMon,hr:pad(pk[1])+':00',name:nicks[0]}[k];return v===undefined?m:v;});
+    const WS={aggr:['השבוע ירדת ב-{d} סיגריות ליום. שיפור של בן אדם שעוד לא נשבר. חסכת {money} ₪. הבעיה נשארת בשעה {hr}.','השבוע עלית ב-{d} סיגריות ליום. {money} ₪ הלכו על כלום. השעה {hr} עדיין שלה, ולא לטובה.'],friend:['השבוע ירדת ב-{d} סיגריות ליום. חסכת {money} ₪. הקושי נשאר סביב {hr}, בוא נתכונן אליו.','השבוע היה קשה: עלייה של {d} ליום. זה בסדר. נתחיל שוב, והשעה {hr} היא המקום להתמקד בו.'],mom:['ירדת ב-{d} סיגריות ליום, {name}. אני גאה. חסכת {money} ₪. רק תשמור על עצמך בשעה {hr}.','עלית ב-{d} סיגריות ליום, {name}. אני מודאגת. {hr} זו השעה הקשה, תתקשר אליי אז.'],cynic:['ירדת ב-{d} סיגריות ליום. מישהו כאן ניסה. חסכת {money} ₪. השעה {hr} עדיין חושבת שהיא שלך.','עלית ב-{d} ליום. {money} ₪ בעשן. השעה {hr} מנצחת, כרגיל.'],chap:["השבוע ירדת ב-{d} סיגריות ליום. תקשיב, אני בהלם. חסכת {money} ₪. השעה {hr} עדיין מחכה לך בפינה.","עלית ב-{d} ליום. {money} ₪ בעשן. {hr} זו השעה שלך להופעה, ואתה לא מאכזב."],future:['השבוע ירדת ב-{d} סיגריות ליום. אני בעתיד מרגיש את זה. חסכת {money} ₪. תשמור על השעה {hr}.','עלית ב-{d} ליום. אני מרגיש את זה, אבל אפשר להשתנות. תתחיל בשעה {hr}.']};
+    const savedTotal=Math.round(sum(h.slice(1,366).map((v,i)=>kn[i+1]?Math.max(0,S.baseline-v):0))*perCig), savePct=Math.min(100,Math.round(savedTotal/S.savePrice*100));
+    const dayShort=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+    const howPack=pack;
+    const X={wkTag:!wkEnough?'מוקדם מדי':up?'השתפר':'החמיר',wkLine:wkEnough?wkFm(WS[tone][up?0:1]):'עוד אין מספיק ימים להשוואה שבועית. נחזור לזה כשיהיו לפחות ארבעה ימי נתונים בכל אחד משני השבועות האחרונים.',wkAvg:aCur.toFixed(1),wkMoneyK:up?'נחסך לעומת לפני':'הוצאה נוספת',wkMoney:wkEnough?wkMon:0,wkHour:hl.length?pad(pk[1])+':00':'—',
+      savedTotal,savePct,saveName:S.saveName,savePrice:S.savePrice,onSaveName:e=>this.setState({saveName:e.target.value}),savePriceDec:()=>this.setState(st=>({savePrice:Math.max(50,st.savePrice-50)})),savePriceInc:()=>this.setState(st=>({savePrice:st.savePrice+50})),
+      wkOn:S.wkOn,toggleWk:()=>this.setState(st=>({wkOn:!st.wkOn})),wkBg:S.wkOn?'#c67139':'#474238',wkKnob:S.wkOn?'4px':'28px',wkTime:S.wkTime,onWkTime:e=>this.setState({wkTime:e.target.value}),
+      wkDayChips:dayShort.map((name,i)=>({name,bd:S.wkDay===i?'#c67139':'rgba(245,234,216,.25)',bg:S.wkDay===i?'#c67139':'transparent',fg:S.wkDay===i?'#201e1d':'#f5ead8',pick:()=>this.setState({wkDay:i})})),
+      frOn:S.frOn,toggleFr:()=>this.setState(st=>({frOn:!st.frOn})),frBg:S.frOn?'#c67139':'#474238',frKnob:S.frOn?'4px':'28px',frName:S.frName,onFrName:e=>this.setState({frName:e.target.value}),frTime:S.frTime,onFrTime:e=>this.setState({frTime:e.target.value}),
+      posterOpen:S.posterOpen,ps0:S.posterStyle===0,ps1:S.posterStyle===1,ps2:S.posterStyle===2,ps3:S.posterStyle===3,posterStyles:['אזהרה','חיסכון','רצף','ציטוט'].map((name,i)=>({name,bg:S.posterStyle===i?'#c67139':'transparent',fg:S.posterStyle===i?'#201e1d':'#f5ead8',pick:()=>this.setState({posterStyle:i})})),posterDots:(()=>{const g=+goal||0,c=+count||0;const n=Math.min(Math.max(g,c),24);return Array.from({length:n},(_,i)=>({bg:i<c?(i<g?'#201e1d':'#7a2a10'):'transparent',bd:'#201e1d'}))})(),openPoster:()=>this.setState({posterOpen:true}),closePoster:()=>this.setState({posterOpen:false}),posterDate:new Date(now).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'}),
+      shareLabel:'שתף',sharePoster:()=>{const ps=S.posterStyle;const txt=(ps===1?'מאז שהתחלתי להפחית חסכתי '+savedTotal+' ₪.':ps===2?'רצף של '+streak+' ימים בתוך היעד.':ps===3?warnLine:count+' מתוך '+goal+' סיגריות היום. '+warnLine)+' #AshTrack';this.setState({posterOpen:false});try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return;}}catch(e){}try{navigator.clipboard.writeText(txt).then(()=>this.flash('הטקסט הועתק. אפשר להדביק איפה שרוצים.'),()=>this.flash('אי אפשר לשתף מהמכשיר הזה.'));}catch(e){this.flash('אי אפשר לשתף מהמכשיר הזה.');}},
+      myLines:S.customLines.map(t=>({t,rm:()=>this.setState(st=>({customLines:st.customLines.filter(x=>x!==t)}))})),newLine:S.newLine,onNewLine:e=>this.setState({newLine:e.target.value}),lineCount:S.customLines.length,
+      addLine:()=>{const v=S.newLine.trim();if(v&&S.customLines.length<10)this.setState(st=>({customLines:[...st.customLines,v],newLine:''}));},
+      isHowto:sc==='howto',goHowto:()=>this.setState({screen:'howto'}),finishHowto:()=>this.setState({screen:'home'}),
+      howVerb:howPack?'שאתה שולף סיגריה מהקופסה':'שאתה מגלגל סיגריה',howNear:howPack?'קופסה':'שקית הטבק',
+      howSteps:[{n:1,t:howPack?'לפני ששולפים סיגריה, פותחים את האפליקציה':'לפני שמגלגלים, פותחים את האפליקציה',d:'כפתור ״מתחשק לי״ נמצא תמיד בתחתית מסך הבית.'},{n:2,t:'לוחצים ״מתחשק לי״ וממתינים 5 דקות',d:'הטיימר מתחיל מעצמו, ובזמן הזה יש טיפים לפי הסיבה.'},{n:3,t:'עדיין רוצה? מדליקים ומעדכנים',d:'״הדלקתי סיגריה״ רושם אותה ואת הסיבה. שכחת? יש ״שכחתי לעדכן״.'},{n:4,t:'התחרטת? זה הניצחון',d:howPack?'הקופסה נשארת סגורה, והאפליקציה סופרת סיגריה שנחסכה.':'לא מגלגלים? האפליקציה סופרת סיגריה שנחסכה.'}],
+      crave:()=>this.setState({screen:'tips',tipsEnd:Date.now()+300000}),
+      pushOpen:S.pushOpen,showPush:()=>this.setState({pushOpen:true}),openPush:()=>this.setState({pushOpen:false,screen:'stats'}),pushText:!wkEnough?'עוד אין מספיק נתונים לסיכום שבועי':up?'ירדת ב-'+Math.abs(dAvg).toFixed(1)+' סיגריות ליום · חסכת '+wkMon+' ₪':'עלית ב-'+Math.abs(dAvg).toFixed(1)+' סיגריות ליום · פתח לסיכום',avoided:S.avoided};
+    
+    const CL={aggr:['חמש דקות. לא מת, לא נשבר. גם זה אפשרי, {name}.','סיגריה אחת פחות. אל תתרגש, זה בסך הכול מה שהיית צריך לעשות.'],friend:['זהו, {name}! עברת את הגל. אני גאה בך.','ככה מתחילים. עוד סיגריה אחת שלא.'],mom:['ידעתי שתצליח, {name}. אני גאה בך. תאכל משהו.','כל סיגריה שלא היא מתנה לריאות שלך.'],cynic:['הנה זה. הצלחת. אפילו אני מופתע.','חמש דקות בלי. נרשם. בכתב קטן.'],chap:["חמש דקות בלי. תקשיב, אני לא מאמין, אבל נרשם.","סיגריה אחת פחות. הריאות מוחאות כפיים בשקט, הן מתביישות להגיד."],future:['תודה, {name}. הרגע נתת לי עוד נשימה.','אני מרגיש את זה כבר מכאן. תמשיך.']};
+    const clArr=CL[tone], celebLine=fmt(clArr[S.avoided%clArr.length],S.avoided);
+    const mvals=[...h.slice(1,7).reverse(),count], mmx=Math.max(...mvals,goal)*1.15;
+    const confetti=Array.from({length:26},(_,i)=>({l:(i*37+11)%100,w:7+(i%4)*3,h:10+(i%3)*5,c:['#c67139','#f6a06b','#aebf92','#f5ead8','#d9a066'][i%5],dur:(2.4+(i%5)*.45).toFixed(2),delay:((i%7)*.22).toFixed(2)}));
+    const Y={avoidedTxt:S.avoided===0?'אפס סיגריות':S.avoided===1?'סיגריה אחת':S.avoided+' סיגריות',celebrate:S.celebrate,celebLine,confetti,closeCelebrate:()=>this.setState({celebrate:false,screen:'home'}),gaveUp:()=>this.setState(st=>({tipsEnd:0,celebrate:true,avoided:st.avoided+1})),
+      sinceLast:fmtSince,miniGoal:Math.min(100,goal/mmx*100).toFixed(1),miniBars:mvals.map((v,i)=>({h:Math.max(0,v/mmx*100).toFixed(0),bg:v>goal?'oklch(.58 .22 27)':'#c67139',label:dayShort[new Date(sod-(6-i)*D).getDay()]}))};
+    const SIT=[['קפה','קפה'],['לחץ','לחץ'],['שעמום','שעמום'],['אחרי אוכל','אחרי אוכל'],['חברתי','חברה'],['נהיגה','נהיגה'],['הרגל','סתם הרגל']];
+    const Z={sitChips:SIT.map(([k,name])=>{const on=S.sits.includes(k);return {name,bd:on?'#c67139':'rgba(245,234,216,.25)',bg:on?'#c67139':'transparent',fg:on?'#201e1d':'#f5ead8',pick:()=>this.setState(st=>({sits:st.sits.includes(k)?st.sits.filter(x=>x!==k):[...st.sits,k]}))};}),
+      phoneFilter:S.light?'invert(.92) hue-rotate(180deg) sepia(.18) saturate(1.1)':'none',tabBg:sc==='home'?`oklch(${.17+.01*t} ${.012+.05*t} ${60-33*t})`:'#171513',
+      light:S.light,toggleLight:()=>this.setState(st=>({light:!st.light})),lightBg:S.light?'#c67139':'#474238',lightKnob:S.light?'4px':'28px',
+      undoLast:()=>this.setState(st=>{const Rr=st.roast;if(!Rr||!Rr.t)return null;return {logs:st.logs.filter(l=>l.t!==Rr.t),violations:Rr.kind==='ok'?st.violations:Math.max(0,st.violations-1),lastBreaks:Rr.kind==='last'?Math.max(0,st.lastBreaks-1):st.lastBreaks,roast:null};}),
+      backup:()=>{const o={v:2,exported:Date.now()};this.PK.forEach(k=>{o[k]=S[k];});this.setState({lastBackup:Date.now()});const b=new Blob([JSON.stringify(o)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='ashtrack-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);this.flash('הגיבוי ירד לקובץ.');},
+      restore:e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const c=this.sanitize(JSON.parse(r.result));if(!c)throw new Error('bad');this.setState({...c,screen:'home',tipsEnd:0,celebrate:false});this.flash('הנתונים שוחזרו.');}catch(x){this.flash('הקובץ לא תקין.');}};r.readAsText(f);},
+      wipe:()=>{try{localStorage.removeItem('cig-tracker-v1');}catch(e){}location.reload();}};
+    const W=(()=>{
+      const fmH=x=>x<1?Math.max(1,Math.round(x*60))+' דקות':x<48?Math.round(x)+' שעות':(x/24).toFixed(1)+' ימים';
+      const hDone=fdef.filter(f=>hrsSince>=f[0]), hLast=hDone[hDone.length-1], hNext=fdef.find(f=>hrsSince<f[0]);
+      const dY=count-yUntil, lw=h[7], recA=ks(1,31), rec=recA.length?Math.min(...recA):null;
+      const CHS=['בלי סיגריה אחרי ארוחה','בלי סיגריה לפני 10:00','סיגריה אחת פחות מאתמול','בלי סיגריה ברכב','בלי סיגריה עם קפה'], chT=S.chSel>=CHS.length?(S.chCustom||'האתגר שלי'):CHS[S.chSel];
+      const CHI={aggr:'האתגר השבוע: {c}. נראה אם תעמוד בזה.',friend:'השבוע ננסה דבר אחד: {c}. אני איתך.',mom:'השבוע, {name}, בבקשה: {c}.',cynic:'האתגר השבוע: {c}. אל תתאמץ יותר מדי.',chap:"האתגר השבוע: {c}. תקשיב, זה לא קשה. קשה זה להסביר לרופא.",future:'השבוע אני מבקש ממך דבר אחד: {c}.'};
+      const chDone=S.chLog.includes(sod), chDays=[6,5,4,3,2,1,0].map(i=>S.chLog.includes(sod-i*864e5));
+      const D={target:'M12 12m-10 0a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M12 12m-6 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',flame:'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z',star:'M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26Z',shield:'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z',heart:'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z',gem:'M6 3h12l4 6-10 13L2 9Z M11 3L8 9l4 13 4-13-3-6 M2 9h20',sun:'M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M12 2v2 M12 20v2 M4.93 4.93l1.41 1.41 M17.66 17.66l1.41 1.41 M2 12h2 M20 12h2 M6.34 17.66l-1.41 1.41 M19.07 4.93l-1.41 1.41'};
+      const cleanProg=count===0&&hrNow>=20?1:count===0?hrNow/20:0;
+      const anyClean=ks(1,31).some(v=>v===0);
+      const LVLS=[
+       {n:'מתחילים',b:[['צעד ראשון','יום אחד בתוך היעד','target',streak,1],['ספרתי','רשמת סיגריה ראשונה','star',S.logs.length>0?1:0,1],['מכיר את עצמך','בחרת סיבה לסיגריה','heart',S.logs.some(l=>l.trig)?1:0,1],['ויתור ראשון','עברת טיימר של 5 דקות','shield',S.avoided,1],['יעד ביד','סיימת את ההיכרות','sun',S.done?1:0,1]]},
+       {n:'נכנסים לקצב',b:[['3 ימים ברצף','בתוך היעד','flame',streak,3],['שלושה ויתורים','שלוש סיגריות שנחסכו','shield',S.avoided,3],['חיסכון ראשון','100 ₪ ממומנים','gem',savedTotal,100,'₪'],['אתגר ראשון','יום אתגר אחד','target',S.chLog.length,1],['יום שמתחת','שתיים פחות מהיעד ביום','star',ks(1,8).some(v=>v<=goal-2)?1:0,1]]},
+       {n:'מתמידים',b:[['שבוע בתוך היעד','7 ימים ברצף','star',streak,7],['10 שנחסכו','עשרה ויתורים','heart',S.avoided,10],['500 ₪ ממומנים','חצי הדרך לאלף','gem',savedTotal,500,'₪'],['שבוע אתגר','7 ימים של אתגר','target',chDays.filter(Boolean).length,7],['שבוע טוב','פחות מהשבוע שעבר','flame',(wkEnough&&aCur<aPrev)?1:0,1]]},
+       {n:'מתחזקים',b:[['שבועיים בתוך היעד','14 ימים ברצף','star',streak,14],['25 שנחסכו','עשרים וחמישה ויתורים','shield',S.avoided,25],['1,000 ₪ ממומנים','אלף שקל שלא עישנת','gem',savedTotal,1000,'₪'],['יום נקי','יום שלם בלי סיגריה','sun',anyClean?1:cleanProg,1,'%'],['חצי מהיעד','יום עם חצי מהיעד','heart',rec<=goal/2?1:0,1]]},
+       {n:'חופשיים',b:[['חודש בתוך היעד','30 ימים ברצף','flame',streak,30],['100 שנחסכו','מאה ויתורים','shield',S.avoided,100],['3,000 ₪ ממומנים','שלושת אלפים','gem',savedTotal,3000,'₪'],['שבוע נקי','7 ימים בלי סיגריה','sun',allKn(1,8)&&h.slice(1,8).every(v=>v===0)?1:0,1],['חופשי','שבועיים של עד 2 ביום','target',allKn(1,15)&&h.slice(1,15).every(v=>v<=2)?1:0,1]]}];
+      const mk=(name,desc,ic,cur,tgt,unit)=>{const on=cur>=tgt,pct=Math.round(Math.min(1,cur/tgt)*100);
+        const prog=on?'הושג':unit==='%'?pct+'%':tgt===1?'עוד לא':Math.min(Math.round(cur),tgt).toLocaleString('en-US')+' / '+tgt.toLocaleString('en-US')+(unit==='₪'?' ₪':'');
+        return {name,desc,d:D[ic],on,pct,cur,tgt,prog,op:on?1:.75,tile:on?'linear-gradient(145deg,rgba(174,191,146,.28),rgba(198,113,57,.2))':'rgba(245,234,216,.05)',bd:on?'rgba(246,160,107,.55)':'rgba(245,234,216,.12)',med:on?'radial-gradient(circle at 30% 25%,#ffc6a5,#c67139)':'transparent',fg:on?'#201e1d':'rgba(245,234,216,.45)',mbd:on?'#ffc6a5':'rgba(245,234,216,.3)',line:on?'solid':'dashed',glow:on?'0 0 18px rgba(246,160,107,.55)':'none',bar:on?'#aebf92':'#f6a06b',txt:on?'#aebf92':'rgba(245,234,216,.75)'};};
+      const ALLB=LVLS.map(L=>L.b.map(e=>mk(...e)));
+      const earnedBy=ALLB.map(a=>a.filter(x=>x.on).length), totalOn=earnedBy.reduce((x,y)=>x+y,0);
+      const curLvl=Math.min(5,(earnedBy.findIndex(n=>n<5)+1)||5), selLvl=S.achLevel;
+      const nextB=ALLB[curLvl-1].filter(x=>!x.on).sort((a,b)=>b.pct-a.pct)[0];
+      return {healthNow:hLast?hLast[1]+': '+hLast[2]:'עוד לא עבר מספיק זמן מהסיגריה האחרונה',healthNext:hNext?'הבא: '+hNext[1]+' ('+hNext[2]+'), בעוד '+fmH(hNext[0]-hrsSince):'כל השלבים הושגו',healthPct:hNext?Math.min(100,Math.round(hrsSince/hNext[0]*100)):100,
+      cmpSelf:[{k:'מול אתמול, עד עכשיו',v:!kn[1]?'אין נתונים מאתמול':dY<0?'פחות ב-'+(-dY):dY>0?'יותר ב-'+dY:'שווה',col:(!kn[1]||dY<=0)?'#aebf92':'#ff9b86'},{k:'אותו יום בשבוע שעבר',v:kn[7]?lw+' סיגריות בסך הכול':'אין נתונים',col:'#f5ead8'},{k:'שיא אישי (30 ימים)',v:rec===null?'עוד אין נתונים':'הכי מעט: '+rec,col:'#f5ead8'}],
+      chLine:fmt(CHI[tone].replace('{c}',chT),S.chLog.length),chCount:chDays.filter(Boolean).length,chDots:chDays.map(d=>({bg:d?'#aebf92':'rgba(245,234,216,.14)'})),chBtn:chDone?'סומן להיום. לחץ לביטול':'עמדתי בזה היום',chOn:S.chOn,toggleCh:()=>this.setState(st=>({chOn:!st.chOn})),chBg:S.chOn?'#c67139':'#474238',chKnob:S.chOn?'4px':'28px',chCustom:S.chCustom,chCustomOn:S.chSel>=CHS.length,onChCustom:e=>this.setState({chCustom:e.target.value}),chOptions:[...CHS,'אתגר משלי'].map((name,i)=>({name,bd:S.chSel===i?'#c67139':'rgba(245,234,216,.2)',pick:()=>this.setState({chSel:i,chLog:[]})})),chToggle:()=>this.setState(st=>({chLog:st.chLog.includes(sod)?st.chLog.filter(x=>x!==sod):[...st.chLog,sod]})),
+      badges:ALLB[selLvl-1],badgeCount:totalOn,badgePct:Math.round(totalOn/25*100),lvlHeader:'שלב '+curLvl+' מתוך 5: '+LVLS[curLvl-1].n,lvlTitle:'שלב '+selLvl+': '+LVLS[selLvl-1].n,
+      badgeNext:nextB?'הבא להשגה: '+nextB.name+' ('+nextB.pct+'%)':'השלמת את שלב '+curLvl+'.',
+      levelPills:LVLS.map((L,i)=>{const sel=S.achOpen&&selLvl===i+1,done=earnedBy[i]===5;return {n:'שלב '+(i+1),frac:earnedBy[i]+'/5',bg:sel?'#c67139':done?'rgba(174,191,146,.25)':'rgba(245,234,216,.06)',fg:sel?'#201e1d':'#f5ead8',bd:sel?'#ffc6a5':done?'#aebf92':'rgba(245,234,216,.2)',pick:()=>this.setState({achOpen:true,achLevel:i+1})};}),
+      isVA:tone==='aggr',isVF:tone==='friend',isVM:tone==='mom',isVC:tone==='cynic',isVU:tone==='future',isVH:tone==='chap'};})();
+    const gh=new Date(now).getHours();
+    const greetV={greet:(gh<5?'לילה טוב':gh<12?'בוקר טוב':gh<17?'צהריים טובים':gh<21?'ערב טוב':'לילה טוב')+(S.name?', '+S.name:''),recentEmpty:today.length===0};greetV.greetSize=Math.max(18,Math.min(32,Math.floor(215/(greetV.greet.length*.56))));
+    const lastHr=+S.lastTime.split(':')[0]+(+S.lastTime.split(':')[1]||0)/60;
+    const LV={offerLast:hrNow>=lastHr&&S.lastDeclared!==sod,declaredLast:S.lastDeclared===sod,lastTime:S.lastTime,onLastTime:e=>this.setState({lastTime:e.target.value||'21:00'}),
+      declareLast:()=>{this.setState({lastDeclared:sod,lastBreaks:0,roast:null});this.flash('נרשם: זו הסיגריה האחרונה להיום.');},undeclareLast:()=>this.setState({lastDeclared:0,lastBreaks:0}),
+      confirmLast:S.confirmLast,confirmLine:fmt(AL[Math.min(S.lastBreaks,4)][0],S.lastBreaks+1),holdAnim:S.holding?'holdFill 1.5s linear forwards':'none',
+      holdStart:()=>{this.setState({holding:true});clearTimeout(this.holdT);this.holdT=setTimeout(()=>this.setState({holding:false,confirmLast:false,sheet:true}),1500);},holdEnd:()=>{clearTimeout(this.holdT);this.setState({holding:false});},
+      cancelLast:()=>{clearTimeout(this.holdT);this.setState({holding:false,confirmLast:false,screen:'tips'});},closeConfirm:()=>{clearTimeout(this.holdT);this.setState({holding:false,confirmLast:false});}};
+    const warnBg=`radial-gradient(ellipse at 0% 100%,oklch(${.26+.04*t} ${.05+.08*t} ${60-33*t}),#0f0e0d 70%)`;
+    const SEC=[['over','סקירה'],['habits','הרגלים'],['body','כסף וגוף']];
+    const SV={secTabs:SEC.map(([k,name])=>({name,bg:S.statSec===k?'#c67139':'transparent',fg:S.statSec===k?'#201e1d':'#f5ead8',pick:()=>this.setState({statSec:k})})),secOver:S.statSec==='over',secHabits:S.statSec==='habits',secBody:S.statSec==='body',achOpen:S.achOpen,achClosed:!S.achOpen,toggleAch:()=>this.setState(st=>({achOpen:!st.achOpen})),achLabel:S.achOpen?'הסתר':'הצג את כל ההישגים'};
+    const OPN=k=>!!S.setOpen[k];
+    const SD={op_voice:OPN('voice'),op_prod:OPN('prod'),op_adapt:OPN('adapt'),op_notif:OPN('notif'),op_data:OPN('data')};
+    ['voice','prod','adapt','notif','data'].forEach(k=>{SD['tg_'+k]=()=>this.setState(st=>({setOpen:{...st.setOpen,[k]:!st.setOpen[k]}}));SD['ch_'+k]=OPN(k)?'rotate(180deg)':'none';});
+    const VN={aggr:'אגרסיבי',friend:'החבר שהפסיק',mom:'אמא',cynic:'הציני',chap:"שאפל",future:'אתה בעוד 10 שנים'};
+    SD.sm_voice=(S.voice==='chap'?'כל הסביבה שלך נרתמת':VN[tone])+(S.customLines.length?' · '+S.customLines.length+' משפטים משלי':'');
+    SD.sm_prod=(pack?'קופסה':'טבק לגלגול')+' · '+(S.brand==='אחר'?(S.customBrand||'אחר'):S.brand)+' · '+S.price+' ₪';
+    SD.sm_adapt=S.trigs.length+' סיבות · סיגריה אחרונה '+S.lastTime;
+    SD.sm_notif='סיכום שבועי '+(S.wkOn?'דלוק':'כבוי')+' · חבר '+(S.frOn?(S.frName||'דלוק'):'כבוי');
+    SD.sm_data=(S.light?'מצב בהיר':'מצב כהה')+' · גיבוי ושחזור · עזרה';
+    SD.packsDec=()=>this.setState(st=>({packs:Math.max(0,st.packs-1)}));SD.packsInc=()=>this.setState(st=>({packs:st.packs+1}));
+    const apn=P.appName||'AshTrack', apm=apn.match(/^(.*?)([A-Z][a-z]*)$/);
+    const SPL={splashFirst:!S.done,isSplash:sc==='splash',appName:apn,appA:apm?apm[1]:apn,appB:apm?apm[2]:'',splashBtn:S.done?'המשך':'בוא נתחיל',startOnboard:()=>this.setState(S.done?{screen:'home'}:{screen:'onboard',ob:0})};
+    return {
+      ...SPL,...SD,...SV,warnBg,...LV,...greetV,...W,...Z,...Y,...X,phoneBg:sc==='home'?bg:'#201e1d',clock:hm(now),
+      isOnboard:sc==='onboard',isHome:sc==='home',isStats:sc==='stats',isGoals:sc==='goals',isWindows:sc==='windows',isSettings:sc==='settings',showTabs:sc!=='onboard'&&sc!=='howto'&&sc!=='splash',
+      isOb0:S.ob===0,isOb1:S.ob===1,isOb2:S.ob===2,isOb3:S.ob===3,isOb4:S.ob===4,isOb5:S.ob===5,isOb6:S.ob===6,obDots:[0,1,2,3,4,5,6].map(i=>({bg:i<=S.ob?'#c67139':'rgba(245,234,216,.15)'})),
+      obCanBack:S.ob>0,obBack:()=>this.setState(s=>({ob:s.ob-1})),obNextLabel:S.ob<6?'המשך':'בוא נתחיל',
+      obNext:()=>S.ob<6?this.setState({ob:S.ob+1}):this.setState({screen:'howto',done:true,start:Date.now(),goalAuto:S.succ!=='know',autoDays:S.succ==='quit'?3:7,tipTrig:HM[S.hard],trigs:(()=>{const base=[...S.sits,...S.trigs.filter(x=>!S.sits.includes(x))];return S.hard===NONE?base:[HM[S.hard],...base.filter(x=>x!==HM[S.hard])];})(),goalDaily:Math.max(1,S.baseline-2),goalWeekly:Math.max(1,S.baseline-3),goalMonthly:Math.max(1,S.baseline-4)}),
+      pickPack:setType('pack'),pickRoll:setType('roll'),packBorder:pack?'#c67139':'transparent',rollBorder:pack?'transparent':'#c67139',
+      brandChips,pickDutyNo:setDuty(false),pickDutyYes:setDuty(true),dutyNoBorder:S.duty?'transparent':'#c67139',dutyYesBorder:S.duty?'#c67139':'transparent',
+      price:S.price,onPrice:e=>{const v=parseFloat(e.target.value);if(v>0)this.setState({price:v});},priceDec:stepP(-1),priceInc:stepP(1),
+      priceHint:pack?(S.duty?'דיוטי פרי: בערך 24 ₪ לחבילה (קרטון של 10 ב-65 עד 70 דולר). צפוי להתייקר בינואר 2027. שילמת אחרת? ערוך.':'מחירי מדף 2026: 33 עד 42 ₪ לחבילה, ממוצע בערך 36 ₪. שילמת אחרת? ערוך.'):(S.duty?'הערכה גסה: בערך חצי ממחיר הארץ. ערוך לפי מה ששילמת.':'שקית של 40 גרם נמכרת בדרך כלל ב-75 עד 95 ₪. שילמת אחרת? ערוך.'),priceUnitLabel:pack?'לחבילה של 20':'לשקית 40 גרם',perCigStr:perCig.toFixed(2),baseline:S.baseline,baseDec:adj('baseline',-1,1,60),baseInc:adj('baseline',1,1,60),baselineGoal:Math.max(1,S.baseline-2),
+      dateLabel:new Date(now).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'numeric'}),
+      moodLabel,accent,accentText,warnLine,count,goal,slots,timerLabel,timerBig,timerSub,timerColor,timerSize,spendToday,lostToday:fmtDur(count*LOST),
+      smokeLabel,smokeBg:allowed?accent:'#2e2b25',smokeFg:allowed?'#201e1d':'#f5ead8',openSheet:()=>this.setState(S.lastDeclared===sod?{confirmLast:true}:{sheet:true}),closeSheet:()=>this.setState({sheet:false}),stop:e=>e.stopPropagation(),trigChips,
+      unitName,unitPl,packDone:()=>{this.setState(s=>({packs:s.packs+1}));this.flash({aggr:unitName+' נגמרה. '+S.price+' ₪ הלכו. זו '+unitName+' מספר '+(S.packs+1)+' החודש.',friend:unitName+' נגמרה. אולי זאת האחרונה? אני יודע שאפשר.',mom:unitName+' נגמרה. '+S.price+' ₪. תחשוב מה עוד אפשר לעשות בכסף הזה.',cynic:unitName+' נגמרה. כמה מפתיע. '+S.price+' ₪ בעשן.',chap:unitName+' נגמרה. '+S.price+' ₪ בעשן. תקשיב, זה סטנד אפ יקר.',future:unitName+' נגמרה. אולי זאת האחרונה? אני מחכה לך בעתיד.'}[S.voice]);},
+      recent:today.slice().reverse().slice(0,5).map(l=>({time:hm(l.t),trig:l.trig,rm:()=>this.setState(st=>({logs:st.logs.filter(x=>x!==l)}))})),
+      tabs,tiles,bars,barGap:gapPx,showGoalLine,goalPct:Math.min(100,gl/mx*100).toFixed(1),goalLbl:(S.tab==='week'?'יעד שבועי ':S.tab==='day'?'יעד ':'יעד חודשי ')+gl,streak,spendMonth,spendYear,
+      mealsMonth:Math.floor(spendMonth/120),flightsYear:(spendYear/900).toFixed(1),heat,heatPeak,
+      lostRows:[{k:'היום',v:fmtDur(count*LOST)},{k:'30 ימים',v:fmtDur((last29+count)*LOST)},{k:'שנה',v:fmtDur((sum(h.slice(1,365))+count)*LOST)}],
+      sinceLast:fmtSince,facts,goalRows,goalAuto:S.goalAuto,autoDays:S.autoDays,toggleAuto:()=>this.setState(s=>({goalAuto:!s.goalAuto})),autoBg:S.goalAuto?'#c67139':'#474238',autoKnob:S.goalAuto?'4px':'28px',autoDec:adj('autoDays',-1,1,30),autoInc:adj('autoDays',1,1,30),
+      winModes,strip,nowPct,showFixed:S.winMode!=='gap',showGap:S.winMode!=='fixed',timeChips,newTime:S.newTime,onNewTime:e=>this.setState({newTime:e.target.value}),addTime:()=>{if(S.newTime&&!S.times.includes(S.newTime))this.setState(s=>({times:[...s.times,s.newTime],newTime:''}));},gap:S.gap,gapDec:adj('gap',-15,15,360),gapInc:adj('gap',15,15,360),
+      setPack:setType('pack'),setRoll:setType('roll'),packSegBg:seg(pack).bg,packSegFg:seg(pack).fg,rollSegBg:seg(!pack).bg,rollSegFg:seg(!pack).fg,
+      dutyNoSegBg:seg(!S.duty).bg,dutyNoSegFg:seg(!S.duty).fg,dutyYesSegBg:seg(S.duty).bg,dutyYesSegFg:seg(S.duty).fg,
+      resetPrice:()=>this.setState({price:this.preset(S.type,S.duty)}),presetPrice:this.preset(S.type,S.duty),packs:S.packs,packsSpend:Math.round(S.packs*S.price),restartOb:()=>this.setState({screen:'splash',done:false,ob:0}),
+      tcHome:tc('home'),tcStats:tc('stats'),tcGoals:tc('goals'),tcWindows:tc('windows'),tcSettings:tc('settings'),
+      goHome:go('home'),goStats:go('stats'),goGoals:go('goals'),goWindows:go('windows'),goSettings:go('settings'),
+      sheet:S.sheet,hasRoast:!!S.roast,roastLevel:R.level,roastTitle:R.kind==='last'?'אמרת שזו האחרונה.':R.kind==='ok'?{aggr:'נרשם. בלי תשואות.',friend:'נרשם. אתה בסדר.',mom:'נרשם. תשתה מים.',cynic:'נרשם. כמה מרגש.',chap:"נרשם. תמשיך ככה.",future:'נרשם. אני שומע.'}[tone]:RTI[R.over?0:1],
+      roastSub:R.kind==='ok'?'בתוך החלון':R.kind==='last'?'אחרי הצהרה · מס׳ '+R.level:'חריגה מס׳ '+R.level,overlayBg:R.kind==='ok'?'#201e1d':'oklch(0.19 0.09 27)',roastIsOk:R.kind==='ok',
+      roastLost:LOST+' דק׳',roastTip:(TM[R.trig]||TG)[(count)%(TM[R.trig]||TG).length],goTipsFromRoast:()=>this.setState({roast:null,screen:'tips'}),
+      retroOpen:S.retro,openRetro:()=>this.setState({retro:true}),closeRetro:()=>this.setState({retro:false}),
+      retroChips:[15,30,60,120,180].map(m=>{const on=!S.retroTime&&S.retroMin===m;return {name:m<60?'לפני '+m+' דק׳':m===60?'לפני שעה':'לפני '+(m/60)+' שעות',bd:on?'#c67139':'rgba(245,234,216,.25)',bg:on?'#c67139':'transparent',fg:on?'#201e1d':'#f5ead8',pick:()=>this.setState({retroMin:m,retroTime:''})};}),
+      retroTime:S.retroTime,onRetroTime:e=>this.setState({retroTime:e.target.value}),
+      retroTrigs:S.trigs.map(name=>({name,pick:()=>{let t=S.retroTime?tsOf(S.retroTime):now-S.retroMin*6e4;if(t>now)t=now;this.setState(st=>({logs:[...st.logs,{t,trig:name}],retro:false,retroTime:''}));this.flash('נוסף בדיעבד: '+hm(t)+'. '+name+'.');}})),
+      retroBtn:()=>this.setState({retro:true}),
+      tile1k:S.why.includes('money')?'נשרף החודש':'נשרף היום',tile1v:S.why.includes('money')?spendMonth:spendToday,
+      tile2k:S.why.includes('quit')?'בלי סיגריה':'מהחיים (הערכה)',tile2v:S.why.includes('quit')?fmtSince:fmtDur(count*LOST),
+      whyChips:[['quit','להפסיק לגמרי'],['cut','להפחית'],['control','בקרה על הכמות'],['money','כבד לי בכיס'],['guilt','קצת הלקאה עצמית']].map(([k,name])=>{const on=S.why.includes(k);return {name,bd:on?'#c67139':'rgba(245,234,216,.25)',bg:on?'#c67139':'transparent',fg:on?'#201e1d':'#f5ead8',pick:()=>this.setState(st=>({why:st.why.includes(k)?st.why.filter(x=>x!==k):[...st.why,k]}))};}),
+      hardChips:Object.keys(HM).map(name=>{const on=S.hard===name;return {name,bd:on?'#c67139':'rgba(245,234,216,.25)',bg:on?'#c67139':'transparent',fg:on?'#201e1d':'#f5ead8',pick:()=>this.setState({hard:name})};}),
+      succChips:[['quit','להפסיק לגמרי','יעד שיורד כל 3 ימים'],['gradual','להפחית בהדרגה','יעד שיורד כל שבוע'],['know','רק לדעת כמה','בלי יעד שיורד, רק מעקב']].map(([k,name,desc])=>({name,desc,bd:S.succ===k?'#c67139':'transparent',pick:()=>this.setState({succ:k})})),
+      isTips:sc==='tips',goTips:()=>this.setState({sheet:false,screen:'tips'}),
+      cravingIdle:S.tipsEnd===0,cravingRun:S.tipsEnd>Date.now(),cravingDone:S.tipsEnd!==0&&S.tipsEnd<=Date.now(),
+      cravingBig:fmtCd(Math.max(0,S.tipsEnd-Date.now())||300000),startCraving:()=>this.setState({tipsEnd:Date.now()+300000}),stopCraving:()=>this.setState(st=>({tipsEnd:0,avoided:st.avoided+(st.tipsEnd&&st.tipsEnd<=Date.now()?1:0)})),cravingSaved:perCig.toFixed(1),
+      tipChips:S.trigs.map(name=>({name,bd:S.tipTrig===name?'#c67139':'rgba(245,234,216,.25)',bg:S.tipTrig===name?'#c67139':'transparent',fg:S.tipTrig===name?'#201e1d':'#f5ead8',pick:()=>this.setState({tipTrig:name})})),
+      tipList:(TM[S.tipTrig]||['זו סיבה שהגדרת בעצמך. נסה לחכות 5 דקות ולשתות מים']).map((t,k)=>({n:k+1,t})),
+      tipGeneric:['שתה כוס מים קרים לאט','מסטיק, גזר או גרעינים לפה','צחצח שיניים','נשימה עמוקה, 4-4-4','תזוז: 10 דקות הליכה','כתוב מה אתה מרגיש. שורה אחת מספיקה'].map((t,k)=>({n:k+1,t})),cmpSpend,cmpRows,cmpNote,trigRows,partRows,showOther:S.showOther,otherText:S.otherText,toggleOther:()=>this.setState(st=>({showOther:!st.showOther})),onOther:e=>this.setState({otherText:e.target.value}),logOther:()=>this.smoke(S.otherText.trim()||'אחר',{count,goal,allowed,perCig,overGoal,afterLast:S.lastDeclared===sod}),myTrigs:S.trigs.map(name=>({name,rm:()=>this.setState(st=>({trigs:st.trigs.filter(x=>x!==name)}))})),newTrig:S.newTrig,onNewTrig:e=>this.setState({newTrig:e.target.value}),addTrig:()=>{const v=S.newTrig.trim();if(v&&!S.trigs.includes(v))this.setState(st=>({trigs:[...st.trigs,v],newTrig:''}));},showCustom:S.brand==='אחר',customBrand:S.customBrand,onCustom:e=>this.setState({customBrand:e.target.value}),name:S.name,newNick:S.newNick,onName:e=>this.setState({name:e.target.value.trim()}),onNick:e=>this.setState({newNick:e.target.value}),addNick:()=>{const v=S.newNick.trim();if(v&&!S.nicks.includes(v))this.setState(st=>({nicks:[...st.nicks,v],newNick:''}));},nickChips:S.nicks.map(t=>({t,rm:()=>this.setState(st=>({nicks:st.nicks.filter(x=>x!==t)}))})),warnTag:TAG,roastTag:R.kind==='last'?'אזהרה':TAG,voices,roastLine,roastCost:perCig.toFixed(1),
+      roastBtn:R.kind==='last'?'אני יודע':R.kind==='ok'?{aggr:'הבנתי',friend:'מקבל',mom:'טוב אמא',cynic:'מתרגש',chap:"סבבה",future:'אני שומע'}[tone]:RB[R.level<3?0:R.level<5?1:2],ackRoast:()=>this.setState({roast:null}),
+      hasToast:!!S.toast,toast:S.toast,demoPanel:P.demoPanel!==false,
+      skew30:()=>this.setState(s=>({skew:s.skew+30*6e4})),skew120:()=>this.setState(s=>({skew:s.skew+120*6e4})),
+      fill:()=>this.setState(s=>{const n=goal-count;if(n<=0)return null;const base=Math.max(...s.logs.map(l=>l.t),sod);return {logs:[...s.logs,...Array.from({length:n},(_,i)=>({t:Math.min(now,base+(i+1)*6e4),trig:'שעמום'}))]};}),
+      resetDay:()=>this.setState({logs:[],violations:0,roast:null,skew:0})
+    };
+  }
+  smoke(trig,c){
+    const now=Date.now()+this.state.skew;const d0=new Date(now);d0.setHours(0,0,0,0);const sd=d0.getTime();
+    this.setState(s=>({logs:[...s.logs,{t:now,trig}],tipsEnd:0,sheet:false,showOther:false,otherText:'',lastBreaks:c.afterLast?s.lastBreaks+1:s.lastBreaks,violDay:sd,violations:(c.allowed&&!c.afterLast)?(s.violDay===sd?s.violations:0):(s.violDay===sd?s.violations:0)+1,roast:{t:now,kind:c.afterLast?'last':c.allowed?'ok':(c.overGoal?'over':'early'),level:c.afterLast?s.lastBreaks+1:c.allowed?0:(s.violDay===sd?s.violations:0)+1,over:c.overGoal,cost:c.perCig,trig}}));
+  }
+}
+</script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('service-worker.js').catch(function(){});});}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+</script>
+</body>
+</html>
