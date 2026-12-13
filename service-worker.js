@@ -1,5 +1,5 @@
 // העלה את המספר בכל שינוי בקבצים, כדי שהאפליקציה תתעדכן אצל המשתמש
-const VERSION = 'ashtrack-v6';
+const VERSION = 'ashtrack-v7';
 const ASSETS = ["./", "index.html", "support.js", "manifest.webmanifest", "vendor/react.production.min.js", "vendor/react-dom.production.min.js", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "fonts/caprasimo-latin-400-normal.woff2", "fonts/fonts.css", "fonts/heebo-hebrew-400-normal.woff2", "fonts/heebo-hebrew-700-normal.woff2", "fonts/heebo-hebrew-800-normal.woff2", "fonts/heebo-latin-400-normal.woff2", "fonts/heebo-latin-700-normal.woff2", "fonts/heebo-latin-800-normal.woff2", "fonts/secular-one-hebrew-400-normal.woff2", "fonts/secular-one-latin-400-normal.woff2", "fonts/space-grotesk-latin-700-normal.woff2"];
 
 self.addEventListener('install', (e) => {
